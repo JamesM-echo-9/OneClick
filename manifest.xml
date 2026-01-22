@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<plugin>
+   <key>oneclick</key>
+   <name>OneClick</name>
+   <version>1.0.1</version>
+   <description>OneClick Ticket Creation Plugin for GLPI</description>
+   <authors>
+      <author>Echo-9</author>
+   </authors>
+   <license>GPL V3+</license>
+   <requirements>
+      <glpi>11.0.0</glpi>
+   </requirements>
+</plugin>
