@@ -20,7 +20,7 @@ The OneClick plugin enables rapid ticket creation through pre-defined templates.
 
 ### 1. Install the Plugin
 ```bash
-# Copy plugin to GLPI plugins directory
+# Download the tar.gz to your glpi server then copy plugin to GLPI plugins directory
 cp -r oneclick /var/www/html/glpi/plugins/
 
 # Set proper permissions
@@ -39,6 +39,7 @@ chown -R www-data:www-data /var/www/html/glpi/plugins/oneclick
 2. For each profile that needs access:
    - **Super-Admin / Admin profiles**: Enable both **Admin** and **Operator** rights
    - **Operator / Technician profiles**: Enable **Operator** right only
+   - **Alternatively create a new profile e.g. Onclick Admin and enable the OneClick Admin on this profile
 3. Click **Save**
 
 **Important**: Users must **log out and log back in** for rights to take effect.
@@ -248,7 +249,7 @@ Templates store ticket data as JSON:
 - ✅ Use clear, descriptive template names
 - ✅ Include comprehensive descriptions
 - ✅ Set appropriate default priorities
-- ✅ Assign to specific groups for better organization
+- ✅ Assign to specific groups for better organisation
 - ✅ Use categories for proper ticket classification
 
 ### Group Organization
@@ -258,7 +259,7 @@ Templates store ticket data as JSON:
 - ✅ Remove unused templates to reduce clutter
 
 ### Entity Management
-- ✅ Use entity-specific templates for localized needs
+- ✅ Use entity-specific templates for localised needs
 - ✅ Use "All entities" for organization-wide templates
 - ✅ Test templates in target entities before deployment
 
@@ -289,7 +290,7 @@ When reporting issues, include:
 - Escalade/Behaviors plugin compatibility
 
 ## License
-GPLv2+
+GPLv3+
 
 ## Credits
-Developed for GLPI v11.0.4
+Developed for GLPI v11.0+
