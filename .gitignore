@@ -1,0 +1,44 @@
+# OneClick Plugin - Git Ignore File
+
+# Editor and IDE files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+.DS_Store
+
+# Temporary files
+*.tmp
+*.bak
+*.log
+*.cache
+
+# Build artifacts
+*.tar.gz
+*.zip
+dist/
+build/
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# GLPI specific (if any local config files)
+config_local.php
+
+# Node modules (if you ever add frontend tooling)
+node_modules/
+package-lock.json
+yarn.lock
+
+# PHP dependencies (if using Composer)
+vendor/
+composer.lock
+
+# Test files and coverage
+tests/coverage/
+phpunit.xml
+.phpunit.result.cache
