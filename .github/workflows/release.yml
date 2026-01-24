@@ -23,15 +23,15 @@ jobs:
     - name: Create release package
       run: |
         cd ..
-        mv OneClick oneclick
         tar -czf oneclick-${{ steps.get_version.outputs.version }}.tar.gz \
+          --transform 's,^OneClick,oneclick,' \
           --exclude='.git' \
           --exclude='.github' \
           --exclude='*.swp' \
           --exclude='*.swo' \
           --exclude='*~' \
           --exclude='.gitignore' \
-          oneclick/
+          OneClick/
         
     - name: Generate checksums
       run: |
