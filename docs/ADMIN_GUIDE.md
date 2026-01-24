@@ -29,8 +29,8 @@ Administration > Profiles > [Select Profile]
 **Critical**: Users must **log out and log back in** after rights are granted.
 
 #### 2. Verify Menu Access
-- **Administrators** should see: **Administration > OneClick Admin**
-- **Operators** should see: **Assistance > OneClick Dashboard**
+- **Administrators** should see: **Administration > OneClick Admin** (now has Ticket and Change menu items)
+- **Operators** should see: **Assistance > OneClick Dashboard** (now with tabs)
 
 If menus don't appear:
 1. Verify profile rights are saved
@@ -108,6 +108,18 @@ Description: User requires password reset for domain account.
 Assigned to: (Leave empty for auto-assignment)
 ```
 
+#### Change Templates (Standard Changes)
+
+Change templates include specific fields for Change Management:
+
+- **Analysis Impact**: Describe predicted organizational/technical impact
+- **Control List**: Verification steps before deployment
+- **Deployment Plan**: Step-by-step rollout instructions
+- **Backup Plan**: Instructions to revert changes if deployment fails
+- **Checklist**: Final set of items to verify (plain text format)
+
+**Best Practice**: Use Change templates for recurring "Standard Changes" (pre-approved, low risk) to skip the complex evaluation phase in GLPI.
+
 #### Complex View (For Advanced Templates)
 
 Additional fields available:
@@ -138,7 +150,7 @@ Before saving a template:
 5. Make adjustments if needed
 6. Click **"Save"**
 
-**Preview shows exactly how the ticket will appear when created.**
+**Preview shows exactly how the ticket or change will appear when created.**
 
 ### Template Best Practices
 

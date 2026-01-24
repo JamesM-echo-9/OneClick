@@ -4,12 +4,14 @@
 The OneClick plugin enables rapid ticket creation through pre-defined templates. Designed for helpdesk operators, it allows one-click ticket logging with prepopulated data, reducing the time needed to document common incidents.
 
 ## Features
-- **Template Management**: Create reusable ticket templates with predefined fields
-- **Simple/Complex Views**: Toggle between basic and advanced template configuration
-- **Preview Feature**: See how tickets will look before saving templates
+- **Ticket & Change Templates**: Create reusable templates for both Tickets and Changes with predefined fields
+- **Simple/Complex Views**: Toggle between basic and advanced template configuration (available for both types)
+- **Preview Feature**: See how tickets or changes will look before saving templates
+- **Tabbed Dashboard**: Separate "Ticket Templates" and "Change Templates" tabs for clear organization
 - **Multi-Entity Support**: Assign templates to specific entities or all entities
 - **Group-Based Access**: Control template visibility by group membership
-- **Role-Based Permissions**: Separate Admin and Operator rights
+- **Role-Based Permissions**: Separate Admin and Operator rights (automatically granted to Super-Admin)
+- **Standard Change Fields**: Full support for GLPI Change fields (Impact Analysis, Control List, Deployment Plan, Backup Plan, Checklist)
 
 ## Requirements
 - GLPI >= 11.0.0
@@ -58,10 +60,18 @@ chown -R www-data:www-data /var/www/html/glpi/plugins/oneclick
    - **Template Name**: Descriptive name (e.g., "Password Reset Request")
    - **Entity**: Select target entity or "Root entity" for all
    - **Child entities**: Enable if template should apply to sub-entities
-   - **Category**: Select ITIL category (optional but recommended)
-   - **Priority**: Set default priority (1-6)
-   - **Ticket Title**: The title that will appear on created tickets
-   - **Description**: Ticket content (supports rich text)
+    - **Category**: Select ITIL category (optional but recommended)
+    - **Priority**: Set default priority (1-6)
+    - **Ticket/Change Title**: The title that will appear on created items
+    - **Description**: Content (supports rich text)
+
+#### Step 2: Change-Specific Fields (for Changes)
+Change templates include native GLPI fields:
+- **Impact Analysis**
+- **Control List**
+- **Deployment Plan**
+- **Backup Plan**
+- **Checklist** (plain text)
 
 #### Step 2: Simple View Fields
 - **Entity**: Where tickets will be created
@@ -138,12 +148,13 @@ Templates are automatically filtered by:
 
 ### Creating Tickets from Templates
 
-#### Step 1: View Available Templates
-- The dashboard displays all templates assigned to your groups
+#### Step 1: Navigating the Dashboard
+- Select the **"Ticket Templates"** or **"Change Templates"** tab
+- The dashboard displays all templates of the selected type assigned to your groups
 - Templates are shown as cards with:
   - Template name
   - Description preview
-  - "Create Ticket" button
+  - **"Create Ticket"** or **"Create Change"** button
 
 #### Step 2: Create Ticket
 1. Click **"Create Ticket"** on desired template
@@ -220,8 +231,10 @@ Templates are automatically filtered by:
 ## Database Schema
 
 ### Tables Created
-- `glpi_plugin_oneclick_templates`: Template definitions
-- `glpi_plugin_oneclick_templates_groups`: Template-Group relationships
+- `glpi_plugin_oneclick_templates`: Ticket template definitions
+- `glpi_plugin_oneclick_templates_groups`: Ticket Template-Group relationships
+- `glpi_plugin_oneclick_change_templates`: Change template definitions
+- `glpi_plugin_oneclick_change_templates_groups`: Change Template-Group relationships
 - `glpi_plugin_oneclick_profiles`: Profile rights configuration
 
 ### Template Content Structure
@@ -280,7 +293,14 @@ When reporting issues, include:
 
 ## Version History
 
-### v1.0.3 (2026-01-24)
+### v1.1.0 (2026-01-24)
+- **New Feature**: Standard Change Templates
+- Separate management interface and database tables for Changes
+- Support for Change-specific fields: Impact Analysis, Control List, Deployment Plan, Backup Plan, Checklist
+- **UI Update**: Tabbed Dashboard (Tickets | Changes)
+- **UI Update**: Preview functionality for Changes
+- **UI Update**: Simple/Complex view toggle for Change templates
+- **Permission**: Automatic Super-Admin assignment updated for v1.1.0 components
 - **Feature**: Auto-configuration for Super-Admin profile
 - Super-Admin automatically receives full OneClick rights on installation/update
 - Eliminates manual profile configuration step

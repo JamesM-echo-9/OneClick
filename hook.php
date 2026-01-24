@@ -34,7 +34,8 @@
  *
  * @return boolean
  */
-function plugin_oneclick_install() {
+function plugin_oneclick_install()
+{
    global $DB;
 
    $migration = new Migration(100);
@@ -76,6 +77,56 @@ function plugin_oneclick_install() {
       $migration->addPostQuery($query);
    }
 
+   // Create Change Templates table
+   if (!$DB->tableExists('glpi_plugin_oneclick_changetemplates')) {
+      if ($DB->tableExists('glpi_plugin_oneclick_change_templates')) {
+         $migration->renameTable('glpi_plugin_oneclick_change_templates', 'glpi_plugin_oneclick_changetemplates');
+      } else {
+         $query = "CREATE TABLE `glpi_plugin_oneclick_changetemplates` (
+            `id` int unsigned NOT NULL AUTO_INCREMENT,
+            `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+            `content` text COLLATE utf8mb4_unicode_ci,
+            `entities_id` int unsigned NOT NULL DEFAULT 0,
+            `is_recursive` tinyint NOT NULL DEFAULT 0,
+            `users_id` int unsigned NOT NULL,
+            `is_active` tinyint NOT NULL DEFAULT 1,
+            `date_mod` timestamp NULL DEFAULT NULL,
+            PRIMARY KEY (`id`),
+            KEY `entities_id` (`entities_id`),
+            KEY `is_active` (`is_active`)
+         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
+         $migration->addPostQuery($query);
+      }
+   } else {
+      // Migration for existing installations
+      $migration->addField('glpi_plugin_oneclick_changetemplates', 'entities_id', 'int unsigned NOT NULL DEFAULT 0', ['after' => 'content']);
+      $migration->addField('glpi_plugin_oneclick_changetemplates', 'is_recursive', 'tinyint NOT NULL DEFAULT 0', ['after' => 'entities_id']);
+      $migration->addField('glpi_plugin_oneclick_changetemplates', 'is_active', 'tinyint NOT NULL DEFAULT 1', ['after' => 'users_id']);
+      $migration->addKey('glpi_plugin_oneclick_changetemplates', 'entities_id');
+      $migration->addKey('glpi_plugin_oneclick_changetemplates', 'is_active');
+   }
+
+   // Create Change Templates Groups table
+   if (!$DB->tableExists('glpi_plugin_oneclick_changetemplategroups')) {
+      if ($DB->tableExists('glpi_plugin_oneclick_change_templates_groups')) {
+         $migration->renameTable('glpi_plugin_oneclick_change_templates_groups', 'glpi_plugin_oneclick_changetemplategroups');
+         // Rename field for consistency
+         if ($DB->fieldExists('glpi_plugin_oneclick_changetemplategroups', 'plugin_oneclick_change_templates_id')) {
+            $migration->changeField('glpi_plugin_oneclick_changetemplategroups', 'plugin_oneclick_change_templates_id', 'plugin_oneclick_changetemplates_id', 'int unsigned NOT NULL');
+         }
+      } else {
+         $query = "CREATE TABLE `glpi_plugin_oneclick_changetemplategroups` (
+            `id` int unsigned NOT NULL AUTO_INCREMENT,
+            `plugin_oneclick_changetemplates_id` int unsigned NOT NULL,
+            `groups_id` int unsigned NOT NULL,
+            PRIMARY KEY (`id`),
+            KEY `plugin_oneclick_changetemplates_id` (`plugin_oneclick_changetemplates_id`),
+            KEY `groups_id` (`groups_id`)
+         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
+         $migration->addPostQuery($query);
+      }
+   }
+
    if (!$DB->tableExists('glpi_plugin_oneclick_profiles')) {
       $query = "CREATE TABLE `glpi_plugin_oneclick_profiles` (
          `id` int unsigned NOT NULL AUTO_INCREMENT,
@@ -93,25 +144,25 @@ function plugin_oneclick_install() {
    // This makes initial setup easier by enabling both Admin and Operator rights
    $iterator = $DB->request([
       'SELECT' => ['id'],
-      'FROM'   => 'glpi_profiles',
-      'WHERE'  => ['name' => 'Super-Admin']
+      'FROM' => 'glpi_profiles',
+      'WHERE' => ['name' => 'Super-Admin']
    ]);
-   
+
    if (count($iterator)) {
       $profile = $iterator->current();
       $profile_id = $profile['id'];
-      
+
       // Check if rights already exist for this profile
       $existing = $DB->request([
-         'FROM'  => 'glpi_plugin_oneclick_profiles',
+         'FROM' => 'glpi_plugin_oneclick_profiles',
          'WHERE' => ['profiles_id' => $profile_id]
       ]);
-      
+
       if (!count($existing)) {
          // Insert full rights (3 = Operator + Admin)
          $DB->insert('glpi_plugin_oneclick_profiles', [
             'profiles_id' => $profile_id,
-            'rights'      => 3  // 1 (Operator) + 2 (Admin) = 3 (Full access)
+            'rights' => 3  // 1 (Operator) + 2 (Admin) = 3 (Full access)
          ]);
       }
    }
@@ -125,7 +176,8 @@ function plugin_oneclick_install() {
  * @param string $current_version Current version of the plugin
  * @return boolean
  */
-function plugin_oneclick_update($current_version) {
+function plugin_oneclick_update($current_version)
+{
    global $DB;
 
    $migration = new Migration(100);
@@ -167,6 +219,44 @@ function plugin_oneclick_update($current_version) {
       $migration->addPostQuery($query);
    }
 
+   // Create Change Templates table
+   if (!$DB->tableExists('glpi_plugin_oneclick_change_templates')) {
+      $query = "CREATE TABLE `glpi_plugin_oneclick_change_templates` (
+         `id` int unsigned NOT NULL AUTO_INCREMENT,
+         `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+         `content` text COLLATE utf8mb4_unicode_ci,
+         `entities_id` int unsigned NOT NULL DEFAULT 0,
+         `is_recursive` tinyint NOT NULL DEFAULT 0,
+         `users_id` int unsigned NOT NULL,
+         `is_active` tinyint NOT NULL DEFAULT 1,
+         `date_mod` timestamp NULL DEFAULT NULL,
+         PRIMARY KEY (`id`),
+         KEY `entities_id` (`entities_id`),
+         KEY `is_active` (`is_active`)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
+      $migration->addPostQuery($query);
+   } else {
+      // Migration for existing installations
+      $migration->addField('glpi_plugin_oneclick_change_templates', 'entities_id', 'int unsigned NOT NULL DEFAULT 0', ['after' => 'content']);
+      $migration->addField('glpi_plugin_oneclick_change_templates', 'is_recursive', 'tinyint NOT NULL DEFAULT 0', ['after' => 'entities_id']);
+      $migration->addField('glpi_plugin_oneclick_change_templates', 'is_active', 'tinyint NOT NULL DEFAULT 1', ['after' => 'users_id']);
+      $migration->addKey('glpi_plugin_oneclick_change_templates', 'entities_id');
+      $migration->addKey('glpi_plugin_oneclick_change_templates', 'is_active');
+   }
+
+   // Create Change Templates Groups table
+   if (!$DB->tableExists('glpi_plugin_oneclick_change_templates_groups')) {
+      $query = "CREATE TABLE `glpi_plugin_oneclick_change_templates_groups` (
+         `id` int unsigned NOT NULL AUTO_INCREMENT,
+         `plugin_oneclick_change_templates_id` int unsigned NOT NULL,
+         `groups_id` int unsigned NOT NULL,
+         PRIMARY KEY (`id`),
+         KEY `plugin_oneclick_change_templates_id` (`plugin_oneclick_change_templates_id`),
+         KEY `groups_id` (`groups_id`)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
+      $migration->addPostQuery($query);
+   }
+
    if (!$DB->tableExists('glpi_plugin_oneclick_profiles')) {
       $query = "CREATE TABLE `glpi_plugin_oneclick_profiles` (
          `id` int unsigned NOT NULL AUTO_INCREMENT,
@@ -184,25 +274,25 @@ function plugin_oneclick_update($current_version) {
    // This makes initial setup easier by enabling both Admin and Operator rights
    $iterator = $DB->request([
       'SELECT' => ['id'],
-      'FROM'   => 'glpi_profiles',
-      'WHERE'  => ['name' => 'Super-Admin']
+      'FROM' => 'glpi_profiles',
+      'WHERE' => ['name' => 'Super-Admin']
    ]);
-   
+
    if (count($iterator)) {
       $profile = $iterator->current();
       $profile_id = $profile['id'];
-      
+
       // Check if rights already exist for this profile
       $existing = $DB->request([
-         'FROM'  => 'glpi_plugin_oneclick_profiles',
+         'FROM' => 'glpi_plugin_oneclick_profiles',
          'WHERE' => ['profiles_id' => $profile_id]
       ]);
-      
+
       if (!count($existing)) {
          // Insert full rights (3 = Operator + Admin)
          $DB->insert('glpi_plugin_oneclick_profiles', [
             'profiles_id' => $profile_id,
-            'rights'      => 3  // 1 (Operator) + 2 (Admin) = 3 (Full access)
+            'rights' => 3  // 1 (Operator) + 2 (Admin) = 3 (Full access)
          ]);
       }
    }
@@ -215,7 +305,8 @@ function plugin_oneclick_update($current_version) {
  *
  * @return boolean
  */
-function plugin_oneclick_uninstall() {
+function plugin_oneclick_uninstall()
+{
    global $DB;
 
    $migration = new Migration(100);
@@ -231,7 +322,7 @@ function plugin_oneclick_uninstall() {
          $migration->dropTable($table);
       }
    }
-   
+
    $migration->executeMigration();
 
    return true;

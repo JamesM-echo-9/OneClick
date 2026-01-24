@@ -56,7 +56,7 @@ if (isset($_POST["add"])) {
    unset($_SESSION['plugin_oneclick_dump']);
    $template->redirectToList();
 } else {
-   Html::header(__('OneClick Templates', 'oneclick'), $_SERVER['PHP_SELF'], "admin", "oneclick", "template");
+   Html::header(__('OneClick Admin', 'oneclick'), $_SERVER['PHP_SELF'], "admin", "oneclick", "template");
    $template->display(['id' => $_POST["id"] ?? $_GET["id"] ?? 0]);
    Html::footer();
 }

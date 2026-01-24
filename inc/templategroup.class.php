@@ -33,66 +33,71 @@ if (!defined('GLPI_ROOT')) {
    die("Sorry. You can't access this file directly");
 }
 
-class PluginOneclickTemplateGroup extends CommonDBRelation {
+class PluginOneclickTemplateGroup extends CommonDBRelation
+{
 
    static public $itemtype_1 = 'PluginOneclickTemplate';
    static public $items_id_1 = 'plugin_oneclick_templates_id';
    static public $itemtype_2 = 'Group';
    static public $items_id_2 = 'groups_id';
 
-   static function getTable($classname = null) {
+   static function getTable($classname = null)
+   {
       return 'glpi_plugin_oneclick_templates_groups';
    }
 
-   static function getTypeName($nb = 0) {
+   static function getTypeName($nb = 0)
+   {
       return _n('Group', 'Groups', $nb);
    }
 
-   function getTabNameForItem(CommonGLPI $item, $withtemplate = 0) {
+   function getTabNameForItem(CommonGLPI $item, $withtemplate = 0)
+   {
       if ($item->getType() == 'PluginOneclickTemplate') {
          return _n('Group', 'Groups', 2);
       }
       return '';
    }
 
-   static function displayTabContentForItem(CommonGLPI $item, $tabnum = 1, $withtemplate = 0) {
+   static function displayTabContentForItem(CommonGLPI $item, $tabnum = 1, $withtemplate = 0)
+   {
       if ($item->getType() == 'PluginOneclickTemplate') {
          self::showForTemplate($item);
       }
       return true;
    }
 
-   static function showForTemplate($item) {
+   static function showForTemplate($item)
+   {
       global $DB;
 
       $ID = $item->getID();
       $can_edit = $item->can($ID, UPDATE);
 
-      echo "<div class='spaced'>";
       if ($can_edit) {
-         echo "<form method='post' action='" . Toolbox::getItemTypeFormURL(__CLASS__) . "'>";
+         echo "<div class='firstbloc'>";
+         echo "<form name='form' method='post' action='pluginoneclicktemplategroup.form.php'>";
          echo "<table class='tab_cadre_fixe'>";
-         echo "<tr class='tab_bg_1'>";
-         echo "<th colspan='2'>" . __('Add a Group') . "</th>";
-         echo "</tr>";
-         echo "<tr class='tab_bg_2'>";
-         echo "<td>";
-         Dropdown::show('Group'); // Allow selecting any group visible to user
-         echo "</td>";
-         echo "<td class='center'>";
-         echo Html::hidden('plugin_oneclick_templates_id', ['value' => $ID]);
-         echo Html::submit(_sx('button', 'Add'), ['name' => 'add']);
-         echo "</td>";
-         echo "</tr>";
-         echo "</table>";
+         echo "<tr class='tab_bg_1'><th colspan='2'>" . __('Assign a group') . "</th></tr>";
+         echo "<tr class='tab_bg_2'><td>";
+         Group::dropdown(['name' => 'groups_id', 'entity' => $item->fields['entities_id']]);
+         echo "</td><td>";
+         echo "<input type='submit' name='add' value=\"" . _sx('button', 'Add') . "\" class='btn btn-primary'>";
+         echo "<input type='hidden' name='plugin_oneclick_templates_id' value='$ID'>";
+         echo "</td></tr></table>";
          Html::closeForm();
+         echo "</div>";
       }
 
+      echo "<div class='spaced'>";
       echo "<table class='tab_cadre_fixe'>";
-      echo "<tr><th>" . __('Group') . "</th><th>" . __('Action') . "</th></tr>";
+      echo "<tr><th colspan='" . ($can_edit ? 2 : 1) . "'>" . __('Assigned groups') . "</th></tr>";
 
       $iterator = $DB->request([
-         'SELECT' => ['glpi_groups.name', 'glpi_plugin_oneclick_templates_groups.id'],
+         'SELECT' => [
+            'glpi_plugin_oneclick_templates_groups.id',
+            'glpi_groups.name'
+         ],
          'FROM' => 'glpi_plugin_oneclick_templates_groups',
          'INNER JOIN' => [
             'glpi_groups' => [
@@ -102,17 +107,26 @@ class PluginOneclickTemplateGroup extends CommonDBRelation {
          'WHERE' => ['plugin_oneclick_templates_id' => $ID]
       ]);
 
-      foreach ($iterator as $data) {
-         echo "<tr class='tab_bg_1'>";
-         echo "<td>" . $data['name'] . "</td>";
-         echo "<td>";
-         if ($can_edit) {
-            Html::showSimpleForm(Toolbox::getItemTypeFormURL(__CLASS__), 'purge', __('Delete'), ['id' => $data['id']]);
+      if (count($iterator)) {
+         foreach ($iterator as $data) {
+            echo "<tr class='tab_bg_1'>";
+            echo "<td>" . $data['name'] . "</td>";
+            if ($can_edit) {
+               echo "<td class='center' width='20'>";
+               Html::showSimpleForm(
+                  'pluginoneclicktemplategroup.form.php',
+                  'purge',
+                  _x('button', 'Delete'),
+                  ['id' => $data['id']],
+                  'ti-trash'
+               );
+               echo "</td>";
+            }
+            echo "</tr>";
          }
-         echo "</td>";
-         echo "</tr>";
+      } else {
+         echo "<tr><td colspan='2' class='center'>" . __('No item found') . "</td></tr>";
       }
-
       echo "</table></div>";
    }
 

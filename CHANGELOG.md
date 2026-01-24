@@ -5,7 +5,24 @@ All notable changes to the OneClick plugin will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.3] - 2026-01-24
+## [1.1.0] - 2026-01-24
+
+### Added
+- **Change Templates**: Full support for creating and managing Change templates
+- **OneClick Dashboard**: Integrated Changes tab for quick creation of Change objects
+- **Standardized Naming**: Database tables and fields now follow GLPI naming conventions
+- **Branding**: Updated plugin card logo to meet GLPI 10 standards
+
+### Fixed
+- Resolved "Class name must be valid" crash in search views
+- Standardized group management interface for both Tickets and Changes
+- Corrected Tabler Icon prefixes for delete buttons
+
+### Technical Details
+- Renamed tables to `glpi_plugin_oneclick_changetemplates` and `glpi_plugin_oneclick_changetemplategroups`
+- Renamed foreign key to `plugin_oneclick_changetemplates_id`
+- Added rename migration logic in `hook.php` for seamless upgrades
+- Optimized `getRawSearchOptions` for automatic GLPI internal mapping
 
 ### Added
 - **Auto-Configuration**: Super-Admin profile now automatically receives full OneClick rights on installation

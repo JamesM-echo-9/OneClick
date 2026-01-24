@@ -29,7 +29,7 @@
  * -------------------------------------------------------------------------
  */
 
-define('PLUGIN_ONECLICK_VERSION', '1.0.3');
+define('PLUGIN_ONECLICK_VERSION', '1.1.0');
 
 /**
  * Init the hooks of the OneClick plugin
@@ -55,14 +55,19 @@ function plugin_init_oneclick() {
       
       // Register menu in Administration (for OneClick Admin)
       $PLUGIN_HOOKS['config_page']['oneclick'] = 'front/pluginoneclicktemplate.php'; 
-      $PLUGIN_HOOKS['menu_toadd']['oneclick'] = ['helpdesk' => 'PluginOneclickDashboard', 'admin' => 'PluginOneclickTemplate']; 
+      $PLUGIN_HOOKS['menu_toadd']['oneclick'] = [
+         'helpdesk' => 'PluginOneclickDashboard', 
+         'admin'    => 'PluginOneclickTemplate'
+      ]; 
 
       // Classes
       Plugin::registerClass('PluginOneclickTemplate', ['addtabon' => 'Group']);
+      Plugin::registerClass('PluginOneclickChangeTemplate', ['addtabon' => 'Group']);
       Plugin::registerClass('PluginOneclickProfile', ['addtabon' => 'Profile']);
       Plugin::registerClass('PluginOneclickDashboard');
       // Allow assigning Groups to Templates from the Template page
       Plugin::registerClass('PluginOneclickTemplateGroup', ['addtabon' => 'PluginOneclickTemplate']);
+      Plugin::registerClass('PluginOneclickChangeTemplateGroup', ['addtabon' => 'PluginOneclickChangeTemplate']);
    }
 }
 

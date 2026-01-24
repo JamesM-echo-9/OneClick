@@ -2,14 +2,13 @@
 
 ## Quick Start
 
-### What is OneClick?
-
-OneClick allows you to create tickets instantly using pre-defined templates. Instead of filling out the entire ticket form, you simply click a button and the ticket is created with all the necessary information already filled in.
+OneClick allows you to create tickets or changes instantly using pre-defined templates. Instead of filling out the entire form, you simply click a button and the item is created with all the necessary information already filled in.
 
 **Perfect for:**
 - ✅ Logging common incidents quickly
 - ✅ Recording routine requests
-- ✅ Documenting resolved issues
+- ✅ **Standard Changes (v1.1.0+)**
+- ✅ Recording resolved issues
 - ✅ Capturing incidents that might otherwise be missed
 
 ## Accessing OneClick
@@ -26,32 +25,32 @@ OneClick allows you to create tickets instantly using pre-defined templates. Ins
 
 ### Understanding the Dashboard
 
-The dashboard shows **template cards** for quick ticket creation:
-
+┌───────────────────────────────────────────────────┐
+│ [ Ticket Templates ] [ Change Templates ]          │
+├───────────────────────────────────────────────────┤
+│                                                   │
+│ Password Reset Request                            │
+│                                                   │
+│ User requires password reset for domain account.  │
+│                                                   │
+│        [Create Ticket]                            │
+└───────────────────────────────────────────────────┘
 ```
-┌─────────────────────────────────┐
-│ Password Reset Request          │
-│                                 │
-│ User requires password reset    │
-│ for domain account.             │
-│                                 │
-│        [Create Ticket]          │
-└─────────────────────────────────┘
-```
 
-Each card displays:
-- **Template name**: What type of ticket it creates
-- **Description**: Brief overview of the template
-- **Create Ticket button**: Click to create the ticket
+The dashboard now features **Tabs** to switch between ticket and change templates. Each card displays:
+- **Template name**: What type of item it creates
+- **Description**: Brief overview
+- **Action button**: "Create Ticket" or "Create Change"
 
 ## Creating Tickets
 
 ### Step-by-Step Process
 
-#### 1. Choose a Template
-- Browse available templates on the dashboard
-- Read the description to ensure it matches your need
-- Click **"Create Ticket"** button
+#### 1. Choose Template Type and Template
+- Select the correct tab (Tickets or Changes)
+- Browse available templates
+- Read descriptions to ensure it matches
+- Click **"Create Ticket"** or **"Create Change"** button
 
 #### 2. Ticket is Created
 - Ticket is created instantly

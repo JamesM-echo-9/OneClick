@@ -29,33 +29,20 @@
  * -------------------------------------------------------------------------
  */
 
-include ('../../../inc/includes.php');
+include('../../../inc/includes.php');
 
 $templategroup = new PluginOneclickTemplateGroup();
 
 if (isset($_POST["add"])) {
-    try {
-        $templategroup->check(-1, CREATE, $_POST);
-        $templategroup->add($_POST);
-        
-        if (isset($_POST['plugin_oneclick_templates_id'])) {
-            Html::redirect(Toolbox::getItemTypeFormURL('PluginOneclickTemplate') . "?id=" . $_POST['plugin_oneclick_templates_id'] . "&forcetab=PluginOneclickTemplateGroup$1");
-        }
-    } catch (Exception $e) {
-        // ... (Exception handling remains the same, assuming it's closed below)
-        Html::header(__('Error'), $_SERVER['PHP_SELF']);
-        echo "<div class='spaced'>";
-        echo "<h3>Error Details:</h3>";
-        echo "<pre>" . $e->getMessage() . "\n" . $e->getTraceAsString() . "</pre>";
-        echo "</div>";
-        Html::footer();
-        die();
+    $templategroup->check(-1, CREATE, $_POST);
+    if ($templategroup->add($_POST)) {
+        Html::back();
     }
-    Html::back();
 } else if (isset($_POST["purge"])) {
     $templategroup->check($_POST["id"], PURGE);
-    $templategroup->delete($_POST);
-    Html::back();
+    if ($templategroup->delete($_POST)) {
+        Html::back();
+    }
 }
 
 Html::back();
