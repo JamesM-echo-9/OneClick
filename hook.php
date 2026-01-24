@@ -89,6 +89,33 @@ function plugin_oneclick_install() {
 
    $migration->executeMigration();
 
+   // Automatically grant Super-Admin profile full OneClick rights
+   // This makes initial setup easier by enabling both Admin and Operator rights
+   $iterator = $DB->request([
+      'SELECT' => ['id'],
+      'FROM'   => 'glpi_profiles',
+      'WHERE'  => ['name' => 'Super-Admin']
+   ]);
+   
+   if (count($iterator)) {
+      $profile = $iterator->current();
+      $profile_id = $profile['id'];
+      
+      // Check if rights already exist for this profile
+      $existing = $DB->request([
+         'FROM'  => 'glpi_plugin_oneclick_profiles',
+         'WHERE' => ['profiles_id' => $profile_id]
+      ]);
+      
+      if (!count($existing)) {
+         // Insert full rights (3 = Operator + Admin)
+         $DB->insert('glpi_plugin_oneclick_profiles', [
+            'profiles_id' => $profile_id,
+            'rights'      => 3  // 1 (Operator) + 2 (Admin) = 3 (Full access)
+         ]);
+      }
+   }
+
    return true;
 }
 
@@ -152,6 +179,33 @@ function plugin_oneclick_update($current_version) {
    }
 
    $migration->executeMigration();
+
+   // Automatically grant Super-Admin profile full OneClick rights
+   // This makes initial setup easier by enabling both Admin and Operator rights
+   $iterator = $DB->request([
+      'SELECT' => ['id'],
+      'FROM'   => 'glpi_profiles',
+      'WHERE'  => ['name' => 'Super-Admin']
+   ]);
+   
+   if (count($iterator)) {
+      $profile = $iterator->current();
+      $profile_id = $profile['id'];
+      
+      // Check if rights already exist for this profile
+      $existing = $DB->request([
+         'FROM'  => 'glpi_plugin_oneclick_profiles',
+         'WHERE' => ['profiles_id' => $profile_id]
+      ]);
+      
+      if (!count($existing)) {
+         // Insert full rights (3 = Operator + Admin)
+         $DB->insert('glpi_plugin_oneclick_profiles', [
+            'profiles_id' => $profile_id,
+            'rights'      => 3  // 1 (Operator) + 2 (Admin) = 3 (Full access)
+         ]);
+      }
+   }
 
    return true;
 }

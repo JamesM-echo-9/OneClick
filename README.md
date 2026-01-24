@@ -280,6 +280,12 @@ When reporting issues, include:
 
 ## Version History
 
+### v1.0.3 (2026-01-24)
+- **Feature**: Auto-configuration for Super-Admin profile
+- Super-Admin automatically receives full OneClick rights on installation/update
+- Eliminates manual profile configuration step
+- Immediate access to Dashboard and Admin interfaces
+
 ### v1.0.2 (2026-01-24)
 - **Bug Fix**: Added missing `plugin_oneclick_update()` hook function
 - Resolves plugin deactivation issue when upgrading from v1.0.1
