@@ -324,7 +324,7 @@ When reporting issues, include:
 - Escalade/Behaviors plugin compatibility
 
 ## License
-GPLv2+
+GPLv3+
 
 ## Credits
-Developed for GLPI v11.0.4
+Developed by Echo-9 for GLPI v11.+
