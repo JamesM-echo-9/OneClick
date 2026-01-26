@@ -90,14 +90,14 @@ $dbuser->setValue($DB, 'glpi');
 
 $dbpassword = $reflection->getProperty('dbpassword');
 $dbpassword->setAccessible(true);
-$dbpassword->setValue($DB, 'glpitest123');  // Test database password
+$dbpassword->setValue($DB, 'B8V_ywU[2ggUHiSADUi0525l');  // Test database password
 
 $dbdefault = $reflection->getProperty('dbdefault');
 $dbdefault->setAccessible(true);
 $dbdefault->setValue($DB, 'glpi_test');  // Use test database!
 
 // Try to connect
-$dbh = @new mysqli('localhost', 'glpi', 'glpitest123', 'glpi_test');
+$dbh = @new mysqli('localhost', 'glpi', 'B8V_ywU[2ggUHiSADUi0525l', 'glpi_test');
 if ($dbh->connect_error) {
     die("Test DB Connection failed: " . $dbh->connect_error . "\n");
 }

@@ -132,7 +132,7 @@ class PluginOneclickTemplate extends CommonDBTM
 
    static function displayTabContentForItem(CommonGLPI $item, $tabnum = 1, $withtemplate = 0)
    {
-      if ($item->getType() == 'Group') {
+      if ($item->getType() == 'Group' && $item instanceof Group) {
          self::showGroupTemplates($item);
       }
       return true;
@@ -445,7 +445,7 @@ class PluginOneclickTemplate extends CommonDBTM
       echo "<td>";
       Ticket::dropdownStatus([
          'name' => 'status',
-         'value' => $content_data['status'] ?? Ticket::INCOMING
+         'value' => $content_data['status'] ?? Ticket::CLOSED
       ]);
       echo "</td></tr>";
 

@@ -574,7 +574,7 @@ class PluginOneclickChangeTemplate extends CommonDBTM
       echo "<td colspan='3'>";
       Change::dropdownStatus([
          'name' => 'status',
-         'value' => $content_data['status'] ?? Change::EVALUATION
+         'value' => $content_data['status'] ?? Change::ACCEPTED
       ]);
       echo "</td></tr>";
 
