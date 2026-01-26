@@ -29,7 +29,7 @@
  * -------------------------------------------------------------------------
  */
 
-include ('../../../inc/includes.php');
+include('../../../inc/includes.php');
 
 if (!isset($_POST['template_id'])) {
     Html::back();
@@ -83,7 +83,15 @@ $newID = $ticket->add($ticketData);
 
 if ($newID) {
     Session::addMessageAfterRedirect(__('Ticket created successfully', 'oneclick'), true);
-    Html::redirect(Ticket::getFormURLWithID($newID));
+
+    // Redirect based on ticket status (v1.1.1)
+    // CLOSED tickets redirect to dashboard, others to ticket view
+    $ticket->getFromDB($newID);
+    if ($ticket->fields['status'] == Ticket::CLOSED) {
+        Html::redirect($CFG_GLPI['root_doc'] . '/plugins/oneclick/front/dashboard.php');
+    } else {
+        Html::redirect(Ticket::getFormURLWithID($newID));
+    }
 } else {
     Session::addMessageAfterRedirect(__('Error creating ticket', 'oneclick'), false, ERROR);
     Html::back();

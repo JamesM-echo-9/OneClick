@@ -78,7 +78,7 @@ class PluginOneclickChangeTemplateGroup extends CommonDBRelation
          echo "<div class='firstbloc'>";
          echo "<form name='form' method='post' action='pluginoneclicktemplatechangegroup.form.php'>";
          echo "<table class='tab_cadre_fixe'>";
-         echo "<tr class='tab_bg_1'><th colspan='2'>" . __('Assign a group') . "</th></tr>";
+         echo "<tr class='tab_bg_1'><th colspan='2'>" . __('Assign a group or groups who can use this template', 'oneclick') . "</th></tr>";
          echo "<tr class='tab_bg_2'><td>";
          Group::dropdown(['name' => 'groups_id', 'entity' => $template->fields['entities_id']]);
          echo "</td><td>";

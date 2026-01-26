@@ -5,13 +5,13 @@ The OneClick plugin enables rapid ticket creation through pre-defined templates.
 
 ## Features
 - **Ticket & Change Templates**: Create reusable templates for both Tickets and Changes with predefined fields
-- **Simple/Complex Views**: Toggle between basic and advanced template configuration (available for both types)
 - **Preview Feature**: See how tickets or changes will look before saving templates
 - **Tabbed Dashboard**: Separate "Ticket Templates" and "Change Templates" tabs for clear organization
 - **Multi-Entity Support**: Assign templates to specific entities or all entities
 - **Group-Based Access**: Control template visibility by group membership
 - **Role-Based Permissions**: Separate Admin and Operator rights (automatically granted to Super-Admin)
 - **Standard Change Fields**: Full support for GLPI Change fields (Impact Analysis, Control List, Deployment Plan, Backup Plan, Checklist)
+- **Default Statuses**: Tickets default to CLOSED status, Changes default to ACCEPTED status
 
 ## Requirements
 - GLPI >= 11.0.0
@@ -55,17 +55,25 @@ chown -R www-data:www-data /var/www/html/glpi/plugins/oneclick
 
 #### Step 1: Basic Information
 1. Click **"Add Template"**
-2. Toggle between **Simple View** and **Complex View** as needed
-3. Fill in required fields (marked with *):
+2. Fill in required fields (marked with *):
    - **Template Name**: Descriptive name (e.g., "Password Reset Request")
    - **Entity**: Select target entity or "Root entity" for all
    - **Child entities**: Enable if template should apply to sub-entities
-    - **Category**: Select ITIL category (optional but recommended)
-    - **Priority**: Set default priority (1-6)
-    - **Ticket/Change Title**: The title that will appear on created items
-    - **Description**: Content (supports rich text)
+   - **Category**: Select ITIL category (optional but recommended)
+   - **Priority**: Set default priority (1-6)
+   - **Ticket/Change Title**: The title that will appear on created items
+   - **Description**: Content (supports rich text)
 
-#### Step 2: Change-Specific Fields (for Changes)
+#### Step 2: Advanced Fields
+All fields are always visible for complete template customization:
+- **Urgency**: Ticket urgency level (1-5)
+- **Impact**: Business impact level (1-5)
+- **Type**: Incident or Request (for tickets)
+-**Status**: Initial ticket or change status (tickets default to CLOSED, changes default to ACCEPTED)
+- **Assigned Group**: Default group assignment
+- **Location**: Physical location
+
+#### Step 3: Change-Specific Fields (for Changes)
 Change templates include native GLPI fields:
 - **Impact Analysis**
 - **Control List**
@@ -73,24 +81,8 @@ Change templates include native GLPI fields:
 - **Backup Plan**
 - **Checklist** (plain text)
 
-#### Step 2: Simple View Fields
-- **Entity**: Where tickets will be created
-- **Category**: ITIL category for classification
-- **Priority**: Default ticket priority
-- **Description**: Rich text ticket content
-- **Assigned to**: Optional default assignee
-
-#### Step 3: Complex View Additional Fields
-Switch to **Complex View** for advanced options:
-- **Urgency**: Ticket urgency level (1-5)
-- **Impact**: Business impact level (1-5)
-- **Type**: Incident or Request
-- **Status**: Initial ticket status
-- **Assigned Group**: Default group assignment
-- **Location**: Physical location
-
 #### Step 4: Preview and Save
-1. Click **"Preview Ticket"** to see how the ticket will look
+1. Click **"Preview Ticket"** or **"Preview Change"** to see how it will look
 2. Review all fields in the preview modal
 3. Click **"Save"** to create the template
 
@@ -161,10 +153,25 @@ Templates are automatically filtered by:
 2. Ticket is created instantly with prepopulated data
 3. You're redirected to the new ticket
 
-#### Step 3: Review Created Ticket
-- Verify ticket details are correct
+#### Step 3: Review Created Ticket/Change
+- Verify details are correct
 - Add any additional information if needed
-- Ticket is created in **CLOSED** status by default (for quick logging)
+- **Tickets** are created in **CLOSED** status by default (for quick logging of completed actions)
+- **Changes** are created in **ACCEPTED** status by default (for pre-approved standard changes)
+- Templates can override these defaults by setting a custom status
+
+### Default Statuses
+
+**Tickets created from OneClick templates:**
+- Default to **CLOSED** status (for quick logging of completed actions)
+- Redirect to OneClick Dashboard after creation when status is CLOSED
+- Redirect to ticket view when template uses a different status
+
+**Changes created from OneClick templates:**
+- Default to **ACCEPTED** status (for pre-approved standard changes)
+- Always redirect to the change view after creation
+
+> **Note**: Template administrators can override these defaults by setting a custom status in the template's Status field (available in the template configuration).
 
 ### Understanding Template Visibility
 
@@ -292,6 +299,16 @@ When reporting issues, include:
 - Expected vs actual behavior
 
 ## Version History
+
+### v1.1.1 (2026-01-26)
+- **UI Update**: Removed Simple/Complex view toggle - all fields now always visible
+- **UI Update**: Added clear "Ticket Template" and "Change Template" section headings
+- **UI Update**: Improved Groups tab label to clarify purpose
+- **Feature**: Changed default ticket status to CLOSED for quick logging
+- **Feature**: Changed default change status to ACCEPTED for standard changes
+- **Behavior**: Tickets created with CLOSED status redirect to dashboard instead of ticket view
+- **Documentation**: Clarified default status behavior and redirect logic
+- **Testing**: Added comprehensive automated test suite with PHPUnit
 
 ### v1.1.0 (2026-01-24)
 - **New Feature**: Standard Change Templates

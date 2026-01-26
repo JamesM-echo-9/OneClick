@@ -253,12 +253,6 @@ class PluginOneclickChangeTemplate extends CommonDBTM
       // Store as JSON
       $input['content'] = json_encode($content_data, JSON_UNESCAPED_UNICODE);
 
-      // Save view mode preference
-      if (isset($input['view_mode'])) {
-         $_SESSION['plugin_oneclick_change_view_mode'] = $input['view_mode'];
-         unset($input['view_mode']);
-      }
-
       return $input;
    }
 
@@ -382,15 +376,11 @@ class PluginOneclickChangeTemplate extends CommonDBTM
 
       $this->showFormHeader($options);
 
-      // View mode toggle
-      $view_mode = $_SESSION['plugin_oneclick_change_view_mode'] ?? 'simple';
-
+      // Section heading for clarity (v1.1.1)
       echo "<tr class='tab_bg_1'>";
-      echo "<td colspan='4' class='center'>";
-      echo "<button type='button' class='btn btn-sm' onclick='toggleViewMode(\"simple\")' id='btn_simple'>" . __('Simple View') . "</button>";
-      echo "<button type='button' class='btn btn-sm' onclick='toggleViewMode(\"complex\")' id='btn_complex'>" . __('Complex View') . "</button>";
-      echo Html::hidden('view_mode', ['value' => $view_mode, 'id' => 'view_mode']);
-      echo "</td></tr>";
+      echo "<th colspan='4' class='center'>";
+      echo "<h2>" . __('Change Template', 'oneclick') . "</h2>";
+      echo "</th></tr>";
 
       // Template Name
       echo "<tr class='tab_bg_1'>";
@@ -477,12 +467,11 @@ class PluginOneclickChangeTemplate extends CommonDBTM
          'right' => 'own_ticket',
          'entity' => $this->fields['entities_id']
       ]);
-      echo "</td></tr>";
+      echo "</td>";
 
       // Change Title
-      echo "<tr class='tab_bg_1'>";
       echo "<td>" . __('Change Title') . " *</td>";
-      echo "<td colspan='3'>";
+      echo "<td>";
       echo Html::input('change_name', [
          'value' => $content_data['name'] ?? '',
          'size' => 80
@@ -563,8 +552,8 @@ class PluginOneclickChangeTemplate extends CommonDBTM
       ]);
       echo "</td></tr>";
 
-      // Complex View Fields (hidden by default)
-      echo "<tr class='tab_bg_1 complex-field' style='display:none;'>";
+      // Complex View Fields - All always visible (v1.1.1)
+      echo "<tr class='tab_bg_1'>";
       echo "<td>" . __('Urgency') . "</td>";
       echo "<td>";
       Change::dropdownUrgency([
@@ -580,23 +569,7 @@ class PluginOneclickChangeTemplate extends CommonDBTM
       ]);
       echo "</td></tr>";
 
-      echo "<tr class='tab_bg_1 complex-field' style='display:none;'>";
-      echo "<td>" . __('Urgency') . "</td>";
-      echo "<td>";
-      Change::dropdownUrgency([
-         'name' => 'urgency',
-         'value' => $content_data['urgency'] ?? 3
-      ]);
-      echo "</td>";
-      echo "<td>" . __('Impact') . "</td>";
-      echo "<td>";
-      Change::dropdownImpact([
-         'name' => 'impact',
-         'value' => $content_data['impact'] ?? 3
-      ]);
-      echo "</td></tr>";
-
-      echo "<tr class='tab_bg_1 complex-field' style='display:none;'>";
+      echo "<tr class='tab_bg_1'>";
       echo "<td>" . __('Status') . "</td>";
       echo "<td colspan='3'>";
       Change::dropdownStatus([
@@ -605,20 +578,19 @@ class PluginOneclickChangeTemplate extends CommonDBTM
       ]);
       echo "</td></tr>";
 
-      echo "<tr class='tab_bg_1 complex-field' style='display:none;'>";
+      echo "<tr class='tab_bg_1'>";
       echo "<td>" . __('Assigned Group') . "</td>";
-      echo "<td colspan='3'>";
+      echo "<td>";
       Group::dropdown([
          'name' => '_groups_id_assign',
          'value' => $content_data['_groups_id_assign'] ?? 0,
          'entity' => $this->fields['entities_id'],
          'condition' => ['is_assign' => 1]
       ]);
-      echo "</td></tr>";
+      echo "</td>";
 
-      echo "<tr class='tab_bg_1 complex-field' style='display:none;'>";
       echo "<td>" . __('Location') . "</td>";
-      echo "<td colspan='3'>";
+      echo "<td>";
       Location::dropdown([
          'name' => 'locations_id',
          'value' => $content_data['locations_id'] ?? 0,
@@ -634,25 +606,11 @@ class PluginOneclickChangeTemplate extends CommonDBTM
       echo "</button>";
       echo "</td></tr>";
 
-      // JavaScript for view toggle and preview
+      // JavaScript for preview (v1.1.1 - removed view toggle)
       $js_hour = _x('duration', 'hour');
       $js_minute = _x('duration', 'minute');
 
       echo "<script>
-      function toggleViewMode(mode) {
-         document.getElementById('view_mode').value = mode;
-         var complexFields = document.querySelectorAll('.complex-field');
-         if (mode === 'complex') {
-            complexFields.forEach(function(el) { el.style.display = ''; });
-            document.getElementById('btn_complex').classList.add('btn-primary');
-            document.getElementById('btn_simple').classList.remove('btn-primary');
-         } else {
-            complexFields.forEach(function(el) { el.style.display = 'none'; });
-            document.getElementById('btn_simple').classList.add('btn-primary');
-            document.getElementById('btn_complex').classList.remove('btn-primary');
-         }
-      }
-      
       function previewChangeTemplate() {
          try {
             var $ = jQuery;
@@ -751,9 +709,6 @@ class PluginOneclickChangeTemplate extends CommonDBTM
              console.error(e);
           }
        }
-       
-       // Initialize view mode
-       toggleViewMode('" . $view_mode . "');
        </script>";
 
       if ($ID <= 0) {

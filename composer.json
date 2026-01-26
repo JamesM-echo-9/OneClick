@@ -1,0 +1,19 @@
+{
+  "require-dev": {
+    "phpunit/phpunit": "^9.5|^10.0|^11.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "GlpiPlugin\\\\Oneclick\\\\": "inc/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "GlpiPlugin\\\\Oneclick\\\\Tests\\\\": "tests/"
+    }
+  },
+  "scripts": {
+    "test": "phpunit",
+    "test-coverage": "phpunit --coverage-html coverage"
+  }
+}

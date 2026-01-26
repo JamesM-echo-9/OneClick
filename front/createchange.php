@@ -29,7 +29,7 @@
  * -------------------------------------------------------------------------
  */
 
-include ('../../../inc/includes.php');
+include('../../../inc/includes.php');
 
 if (!isset($_POST['template_id'])) {
     Html::back();
@@ -63,9 +63,9 @@ if (!empty($template->fields['entities_id'])) {
 // Set requester to current user
 $changeData['_users_id_requester'] = Session::getLoginUserID();
 
-// Set default status if not specified (EVALUATION for changes)
+// Set default status if not specified (ACCEPTED for standard changes - v1.1.1)
 if (!isset($changeData['status'])) {
-    $changeData['status'] = Change::EVALUATION;
+    $changeData['status'] = Change::ACCEPTED;
 }
 
 // Handle duration / actiontime

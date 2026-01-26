@@ -5,6 +5,21 @@ All notable changes to the OneClick plugin will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-01-26
+
+### Added
+- **Automated Tests**: Established comprehensive test infrastructure with 18 test cases
+- **Default Statuses**: Tickets now default to CLOSED and Changes to ACCEPTED
+- **Infrastructure**: Added `composer.json` and `phpunit.xml` for standardized testing
+
+### Changed
+- **UI Consolidation**: Removed Simple/Complex toggle; both Ticket and Change templates now show all fields by default
+- **Redirect Logic**: Dashboard redirect now only occurs when the template status is CLOSED
+- **Labels**: Improved group assignment tab labels for better clarity ("Assign a group or groups who can use this template")
+
+### Fixed
+- **Form Layout**: Resolved issue where Add/Cancel buttons were visually detached from form fields
+
 ## [1.1.0] - 2026-01-24
 
 ### Added
