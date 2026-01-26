@@ -31,6 +31,8 @@
 
 include('../../../inc/includes.php');
 
+global $CFG_GLPI;
+
 if (!isset($_POST['template_id'])) {
     Html::back();
 }
