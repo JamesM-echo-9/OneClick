@@ -95,16 +95,16 @@ class PluginOneclickTemplateGroup extends CommonDBRelation
 
       $iterator = $DB->request([
          'SELECT' => [
-            'glpi_plugin_oneclick_templates_groups.id',
-            'glpi_groups.name'
+            'tg.id',
+            'g.name'
          ],
-         'FROM' => 'glpi_plugin_oneclick_templates_groups',
+         'FROM' => 'glpi_plugin_oneclick_templates_groups AS tg',
          'INNER JOIN' => [
-            'glpi_groups' => [
-               'ON' => ['glpi_plugin_oneclick_templates_groups' => 'groups_id', 'glpi_groups' => 'id']
+            'glpi_groups AS g' => [
+               'ON' => ['tg' => 'groups_id', 'g' => 'id']
             ]
          ],
-         'WHERE' => ['plugin_oneclick_templates_id' => $ID]
+         'WHERE' => ['tg.plugin_oneclick_templates_id' => $ID]
       ]);
 
       if (count($iterator)) {

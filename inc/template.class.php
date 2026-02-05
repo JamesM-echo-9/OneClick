@@ -646,12 +646,11 @@ class PluginOneclickTemplate extends CommonDBTM
 
       $iterator = $DB->request([
          'SELECT' => 't.name',
-         'FROM' => 'glpi_plugin_oneclick_templates_groups',
-         'AS' => 'tg',
+         'DISTINCT' => true,
+         'FROM' => 'glpi_plugin_oneclick_templates_groups AS tg',
          'INNER JOIN' => [
-            'glpi_plugin_oneclick_templates' => [
-               'ON' => ['tg' => 'plugin_oneclick_templates_id', 'glpi_plugin_oneclick_templates' => 'id'],
-               'AS' => 't'
+            'glpi_plugin_oneclick_templates AS t' => [
+               'ON' => ['tg' => 'plugin_oneclick_templates_id', 't' => 'id']
             ]
          ],
          'WHERE' => ['tg.groups_id' => $ID]

@@ -273,12 +273,11 @@ class PluginOneclickChangeTemplate extends CommonDBTM
 
       $iterator = $DB->request([
          'SELECT' => 't.name',
-         'FROM' => 'glpi_plugin_oneclick_changetemplategroups',
-         'AS' => 'tg',
+         'DISTINCT' => true,
+         'FROM' => 'glpi_plugin_oneclick_changetemplategroups AS tg',
          'INNER JOIN' => [
-            'glpi_plugin_oneclick_changetemplates' => [
-               'ON' => ['tg' => 'plugin_oneclick_changetemplates_id', 'glpi_plugin_oneclick_changetemplates' => 'id'],
-               'AS' => 't'
+            'glpi_plugin_oneclick_changetemplates AS t' => [
+               'ON' => ['tg' => 'plugin_oneclick_changetemplates_id', 't' => 'id']
             ]
          ],
          'WHERE' => ['tg.groups_id' => $ID]

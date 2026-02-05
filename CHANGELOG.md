@@ -5,6 +5,12 @@ All notable changes to the OneClick plugin will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.4] - 2026-02-05
+
+### Fixed
+- **Database**: Resolved "MySQL query error: Unknown column" and "Criteria found both inside and outside WHERE key" when viewing templates assigned to groups.
+- **Permissions**: Corrected file ownership and permissions in the plugin directory to resolve EACCES issues.
+
 ## [1.1.3] - 2026-01-26
 
 ### Fixed
