@@ -5,7 +5,9 @@ The OneClick plugin enables rapid ticket creation through pre-defined templates.
 
 ## Features
 - **Ticket & Change Templates**: Create reusable templates for both Tickets and Changes with predefined fields
-- **Preview Feature**: See how tickets or changes will look before saving templates
+- **Premium Dashboard**: Modern glassmorphism UI with dynamic gradients and smooth animations
+- **Real-Time Search**: Instantly filter templates on the dashboard with a responsive search bar
+- **High-End Previews**: Glassmorphism preview modals for reviewing ticket/change details before creation
 - **Tabbed Dashboard**: Separate "Ticket Templates" and "Change Templates" tabs for clear organization
 - **Multi-Entity Support**: Assign templates to specific entities or all entities
 - **Group-Based Access**: Control template visibility by group membership
@@ -142,8 +144,9 @@ Templates are automatically filtered by:
 
 #### Step 1: Navigating the Dashboard
 - Select the **"Ticket Templates"** or **"Change Templates"** tab
+- Use the **Search Bar** at the top to quickly find a specific template by name
 - The dashboard displays all templates of the selected type assigned to your groups
-- Templates are shown as cards with:
+- Templates are shown as distinct cards with:
   - Template name
   - Description preview
   - **"Create Ticket"** or **"Create Change"** button
@@ -300,7 +303,19 @@ When reporting issues, include:
 
 ## Version History
 
-### v1.1.1 (2026-01-26)
+### v1.1.5 (2026-02-13)
+- **UI Overhaul**: Completely redesigned Dashboard with "Glassmorphism" aesthetic and dynamic gradients
+- **New Feature**: Added real-time search filtering to the dashboard
+- **New Feature**: Upgraded template preview modals with premium styling and blur effects
+- **Fixed**: Standardized database table names in update hook for smoother migrations
+- **Fixed**: Standardized permission checks for dashboard access
+- **I18n**: Implemented infrastructure for internationalization
+
+### v1.1.4 (2026-02-05)
+- **Bug Fix**: Resolved SQL errors with table aliasing in group template views
+- **Bug Fix**: Fixed file ownership/permission issues (EACCES)
+
+### v1.1.3 (2026-01-26)
 - **UI Update**: Removed Simple/Complex view toggle - all fields now always visible
 - **UI Update**: Added clear "Ticket Template" and "Change Template" section headings
 - **UI Update**: Improved Groups tab label to clarify purpose

@@ -5,6 +5,18 @@ All notable changes to the OneClick plugin will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.5] - 2026-02-13
+
+### Fixed
+- **Database**: Standardized table names in `update` hook to match `install` hook and class definitions (removing redundant underscores).
+- **Permissions**: Standardized dashboard permission checks to use the plugin's internal rights system.
+
+### Changed
+- **UI**: Completely redesigned the OneClick Dashboard with a premium "Glassmorphism" aesthetic, dynamic gradients, and smooth hover animations.
+- **UI**: Added a real-time search filter to the dashboard to quickly find templates.
+- **UI**: Upgraded the template preview modals with high-end glassmorphism styling and blurs.
+- **Internationalization**: Implemented basic `locales/` infrastructure and wrapped hardcoded UI strings in the preview modals for full translation support.
+
 ## [1.1.4] - 2026-02-05
 
 ### Fixed

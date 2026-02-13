@@ -675,31 +675,31 @@ class PluginOneclickChangeTemplate extends CommonDBTM
                checklistcontent: checklist
             };
              
-             var preview = '<div class=\"modal\" style=\"display:block; position:fixed; z-index:9999; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.5);\" onclick=\"this.remove()\">' +
-                '<div style=\"background:white; margin:5% auto; padding:20px; width:80%; max-width:800px; border-radius:8px; max-height:80vh; overflow-y:auto;\" onclick=\"event.stopPropagation()\">' +
-                '<h2>Change Preview</h2>' +
-                '<table class=\"tab_cadre_fixe\" style=\"width:100%\">' +
-                '<tr><th style=\"width:30%\">Field</th><th>Value</th></tr>' +
-                '<tr><td><b>Entity</b></td><td>' + formData.entity + '</td></tr>' +
-                '<tr><td><b>Title</b></td><td>' + formData.name + '</td></tr>' +
-                '<tr><td><b>Category</b></td><td>' + formData.category + '</td></tr>' +
-                '<tr><td><b>Priority</b></td><td>' + formData.priority + '</td></tr>' +
-                '<tr><td><b>Urgency</b></td><td>' + formData.urgency + '</td></tr>' +
-                 '<tr><td><b>Impact</b></td><td>' + formData.impact + '</td></tr>' +
-                 '<tr><td><b>Status</b></td><td>' + formData.status + '</td></tr>' +
-                '<tr><td><b>Assigned Group</b></td><td>' + formData.group + '</td></tr>' +
-                '<tr><td><b>Assigned User</b></td><td>' + formData.user + '</td></tr>' +
-                '<tr><td><b>Location</b></td><td>' + formData.location + '</td></tr>' +
-                '<tr><td><b>Duration</b></td><td>' + formData.duration + '</td></tr>' +
-                '<tr><td><b>Description</b></td><td>' + formData.content + '</td></tr>' +
-                '<tr><td><b>Impact Analysis</b></td><td>' + formData.impactcontent + '</td></tr>' +
-                '<tr><td><b>Control List</b></td><td>' + formData.controlistcontent + '</td></tr>' +
-                '<tr><td><b>Deployment Plan</b></td><td>' + formData.rolloutplancontent + '</td></tr>' +
-                '<tr><td><b>Backup Plan</b></td><td>' + formData.backoutplancontent + '</td></tr>' +
-                '<tr><td><b>Checklist</b></td><td>' + formData.checklistcontent + '</td></tr>' +
+             var preview = '<div class=\"modal\" style=\"display:flex; align-items:center; justify-content:center; position:fixed; z-index:9999; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.6); backdrop-filter:blur(8px);\" onclick=\"this.remove()\">' +
+                '<div style=\"background:rgba(255,255,255,0.9); margin:auto; padding:35px; width:90%; max-width:750px; border-radius:30px; border:1px solid rgba(255,255,255,0.2); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); max-height:85vh; overflow-y:auto; position:relative;\" onclick=\"event.stopPropagation()\">' +
+                '<h2 style=\"margin-top:0; font-weight:800; background:linear-gradient(135deg, #2af598 0%, #009efd 100%); -webkit-background-clip:text; -webkit-fill-color:transparent; color: #4a5568;\">' + '" . __('Change Preview', 'oneclick') . "' + '</h2>' +
+                '<table class=\"tab_cadre_fixe\" style=\"width:100%; border-collapse: separate; border-spacing: 0 10px;\">' +
+                '<tr><th style=\"width:35%; padding:15px; background:#f7fafc; border-radius:12px 0 0 12px;\">' + '" . __('Field') . "' + '</th><th style=\"background:#f7fafc; border-radius:0 12px 12px 0;\">' + '" . __('Value') . "' + '</th></tr>' +
+                '<tr><td><b>' + '" . __('Entity') . "' + '</b></td><td>' + formData.entity + '</td></tr>' +
+                '<tr><td><b>' + '" . __('Title') . "' + '</b></td><td>' + formData.name + '</td></tr>' +
+                '<tr><td><b>' + '" . __('Category') . "' + '</b></td><td>' + formData.category + '</td></tr>' +
+                '<tr><td><b>' + '" . __('Priority') . "' + '</b></td><td>' + formData.priority + '</td></tr>' +
+                '<tr><td><b>' + '" . __('Urgency') . "' + '</b></td><td>' + formData.urgency + '</td></tr>' +
+                 '<tr><td><b>' + '" . __('Impact') . "' + '</b></td><td>' + formData.impact + '</td></tr>' +
+                 '<tr><td><b>' + '" . __('Status') . "' + '</b></td><td>' + formData.status + '</td></tr>' +
+                '<tr><td><b>' + '" . __('Assigned Group', 'oneclick') . "' + '</b></td><td>' + formData.group + '</td></tr>' +
+                '<tr><td><b>' + '" . __('Assigned User', 'oneclick') . "' + '</b></td><td>' + formData.user + '</td></tr>' +
+                '<tr><td><b>' + '" . __('Location') . "' + '</b></td><td>' + formData.location + '</td></tr>' +
+                '<tr><td><b>' + '" . __('Duration') . "' + '</b></td><td>' + formData.duration + '</td></tr>' +
+                '<tr><td><b style=\"display:block; margin-bottom:10px;\">' + '" . __('Description') . "' + '</b></td><td><div style=\"background:#f8fafc; padding:15px; border-radius:12px; border:1px solid #edf2f7; font-size:0.95em;\">' + formData.content + '</div></td></tr>' +
+                '<tr><td><b style=\"display:block; margin-bottom:10px;\">' + '" . __('Impact Analysis') . "' + '</b></td><td><div style=\"background:#fff0f0; padding:15px; border-radius:12px; border:1px solid #fed7d7; font-size:0.95em;\">' + formData.impactcontent + '</div></td></tr>' +
+                '<tr><td><b style=\"display:block; margin-bottom:10px;\">' + '" . __('Control list') . "' + '</b></td><td><div style=\"background:#f0fff4; padding:15px; border-radius:12px; border:1px solid #c6f6d5; font-size:0.95em;\">' + formData.controlistcontent + '</div></td></tr>' +
+                '<tr><td><b style=\"display:block; margin-bottom:10px;\">' + '" . __('Deployment plan') . "' + '</b></td><td><div style=\"background:#ebf8ff; padding:15px; border-radius:12px; border:1px solid #bee3f8; font-size:0.95em;\">' + formData.rolloutplancontent + '</div></td></tr>' +
+                '<tr><td><b style=\"display:block; margin-bottom:10px;\">' + '" . __('Backup plan') . "' + '</b></td><td><div style=\"background:#fffaf0; padding:15px; border-radius:12px; border:1px solid #feebc8; font-size:0.95em;\">' + formData.backoutplancontent + '</div></td></tr>' +
+                '<tr><td><b style=\"display:block; margin-bottom:10px;\">' + '" . __('Checklist', 'oneclick') . "' + '</b></td><td><div style=\"background:#f7fafc; padding:15px; border-radius:12px; border:1px solid #e2e8f0; font-size:0.95em; white-space:pre-wrap;\">' + formData.checklistcontent + '</div></td></tr>' +
                 '</table>' +
-                '<div style=\"text-align:center; margin-top:20px;\">' +
-                '<button class=\"btn btn-secondary\" onclick=\"this.closest(\'.modal\').remove()\">Close</button>' +
+                '<div style=\"text-align:center; margin-top:30px;\">' +
+                '<button class=\"btn btn-primary\" style=\"border-radius:20px; padding:12px 40px; font-weight:700; background:linear-gradient(135deg, #2af598 0%, #009efd 100%); border:none;\" onclick=\"this.closest(\'.modal\').remove()\">' + '" . __('Close') . "' + '</button>' +
                 '</div></div></div>';
              
              $('body').append(preview);
