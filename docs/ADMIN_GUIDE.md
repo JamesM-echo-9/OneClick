@@ -1,4 +1,4 @@
-# OneClick Plugin - Administrator Guide
+# OneClick Plugin v1.1.5 - Administrator Guide
 
 ## Table of Contents
 1. [Initial Setup](#initial-setup)

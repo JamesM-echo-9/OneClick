@@ -1,4 +1,4 @@
-# OneClick Plugin v1.0.0 - Installation Instructions
+# OneClick Plugin v1.1.5 - Installation Instructions
 
 ## Quick Install
 
@@ -78,4 +78,4 @@ oneclick/
 - Share OPERATOR_GUIDE.md with users
 
 ## Version
-OneClick v1.0.0 for GLPI 11.0.4+
+OneClick v1.1.5 for GLPI 11.0.0+

@@ -1,4 +1,4 @@
-# OneClick Plugin - Operator Guide
+# OneClick Plugin v1.1.5 - Operator Guide
 
 ## Quick Start
 
@@ -37,7 +37,7 @@ OneClick allows you to create tickets or changes instantly using pre-defined tem
 └───────────────────────────────────────────────────┘
 ```
 
-The dashboard now features **Tabs** to switch between ticket and change templates. Each card displays:
+The dashboard now features **Tabs** to switch between ticket and change templates, and a **Search Bar** to quickly find what you need. Each card displays:
 - **Template name**: What type of item it creates
 - **Description**: Brief overview
 - **Action button**: "Create Ticket" or "Create Change"
@@ -48,6 +48,7 @@ The dashboard now features **Tabs** to switch between ticket and change template
 
 #### 1. Choose Template Type and Template
 - Select the correct tab (Tickets or Changes)
+- **Use the Search Bar** to filter templates by name
 - Browse available templates
 - Read descriptions to ensure it matches
 - Click **"Create Ticket"** or **"Create Change"** button
