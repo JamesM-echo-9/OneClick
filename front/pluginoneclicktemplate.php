@@ -29,28 +29,28 @@
  * -------------------------------------------------------------------------
  */
 
-include ('../../../inc/includes.php');
+include('../../../inc/includes.php');
 
 Session::checkLoginUser();
 
 if (!PluginOneclickTemplate::canAdminister()) {
-   Html::displayRightError();
+    Html::displayRightError();
 }
 
 Html::header(
-   __('OneClick Templates', 'oneclick'),
-   $_SERVER['PHP_SELF'],
-   'admin',
-   'PluginOneclickTemplate'
+    __('OneClick Templates', 'oneclick'),
+    $_SERVER['PHP_SELF'],
+    'admin',
+    'PluginOneclickTemplate'
 );
 
 $params = [];
 if (PluginOneclickTemplate::canCreate()) {
-   $params['add'] = true;
-   PluginOneclickView::display('template_list.html.twig', [
+    $params['add'] = true;
+    PluginOneclickView::display('template_list.html.twig', [
       'can_create' => true,
       'form_url'   => Toolbox::getItemTypeFormURL('PluginOneclickTemplate'),
-   ]);
+    ]);
 }
 
 Search::show('PluginOneclickTemplate', $params);

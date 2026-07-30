@@ -30,57 +30,63 @@
  */
 
 if (!defined('GLPI_ROOT')) {
-   die("Sorry. You can't access this file directly");
+    die("Sorry. You can't access this file directly");
 }
 
-class PluginOneclickProfile extends CommonDBTM {
+class PluginOneclickProfile extends CommonDBTM
+{
+    public static function canCreate(): bool
+    {
+        return Session::haveRight('profile', UPDATE);
+    }
 
-   static function canCreate(): bool {
-      return Session::haveRight('profile', UPDATE);
-   }
+    public static function canUpdate(): bool
+    {
+        return Session::haveRight('profile', UPDATE);
+    }
 
-   static function canUpdate(): bool {
-      return Session::haveRight('profile', UPDATE);
-   }
+    public static function canView(): bool
+    {
+        return Session::haveRight('profile', READ);
+    }
 
-   static function canView(): bool {
-      return Session::haveRight('profile', READ);
-   }
+    public function getTabNameForItem(CommonGLPI $item, $withtemplate = 0)
+    {
+        if ($item->getType() == 'Profile') {
+            return __('OneClick', 'oneclick');
+        }
+        return '';
+    }
 
-   function getTabNameForItem(CommonGLPI $item, $withtemplate = 0) {
-      if ($item->getType() == 'Profile') {
-         return __('OneClick', 'oneclick');
-      }
-      return '';
-   }
+    public static function displayTabContentForItem(CommonGLPI $item, $tabnum = 1, $withtemplate = 0)
+    {
+        if ($item->getType() == 'Profile') {
+            self::showRightsForm($item);
+        }
+        return true;
+    }
 
-   static function displayTabContentForItem(CommonGLPI $item, $tabnum = 1, $withtemplate = 0) {
-      if ($item->getType() == 'Profile') {
-         self::showRightsForm($item);
-      }
-      return true;
-   }
+    public static function showRightsForm(Profile $profile)
+    {
+        global $DB;
 
-   static function showRightsForm(Profile $profile) {
-      global $DB;
+        $ID = $profile->getID();
+        $can_edit = Session::haveRight('profile', UPDATE);
 
-      $ID = $profile->getID();
-      $can_edit = Session::haveRight('profile', UPDATE);
-
-      $rights = 0;
-      $iterator = $DB->request([
+        $rights = 0;
+        $iterator = $DB->request([
          'FROM'  => 'glpi_plugin_oneclick_profiles',
          'WHERE' => ['profiles_id' => $ID],
-      ]);
+        ]);
 
-      $row_id = 0;
-      if (count($iterator)) {
-         $data = $iterator->current();
-         $rights = $data['rights'];
-         $row_id = $data['id'];
-      }
+        $row_id = 0;
+        if (count($iterator)) {
+            $data = $iterator->current();
+            $rights = $data['rights'];
+            $row_id = $data['id'];
+        }
 
-      PluginOneclickView::display('profile_rights.html.twig', [
+        PluginOneclickView::display('profile_rights.html.twig', [
          'form_url'          => Toolbox::getItemTypeFormURL(__CLASS__),
          'can_edit'          => $can_edit,
          'profiles_id'       => $ID,
@@ -98,31 +104,34 @@ class PluginOneclickProfile extends CommonDBTM {
          'submit_add'        => PluginOneclickView::capture(static function () {
             echo Html::submit(_sx('button', 'Add'), ['name' => 'add']);
          }),
-      ]);
-   }
-   
-   function prepareInputForAdd($input) {
-       $rights = 0;
-       if (isset($input['right_operator']) && $input['right_operator']) {
-          $rights += PluginOneclickTemplate::RIGHT_OPERATOR;
-       }
-       if (isset($input['right_admin']) && $input['right_admin']) {
-          $rights += PluginOneclickTemplate::RIGHT_ADMIN;
-       }
-       $input['rights'] = $rights;
-       return $input;
-   }
+        ]);
+    }
 
-   function prepareInputForUpdate($input) {
-       return $this->prepareInputForAdd($input);
-   }
+    public function prepareInputForAdd($input)
+    {
+        $rights = 0;
+        if (isset($input['right_operator']) && $input['right_operator']) {
+            $rights += PluginOneclickTemplate::RIGHT_OPERATOR;
+        }
+        if (isset($input['right_admin']) && $input['right_admin']) {
+            $rights += PluginOneclickTemplate::RIGHT_ADMIN;
+        }
+        $input['rights'] = $rights;
+        return $input;
+    }
 
-   function post_addItem() {
-      PluginOneclickTemplate::clearRightsCache();
-   }
+    public function prepareInputForUpdate($input)
+    {
+        return $this->prepareInputForAdd($input);
+    }
 
-   function post_updateItem($history = true) {
-      PluginOneclickTemplate::clearRightsCache();
-   }
+    public function post_addItem()
+    {
+        PluginOneclickTemplate::clearRightsCache();
+    }
 
+    public function post_updateItem($history = true)
+    {
+        PluginOneclickTemplate::clearRightsCache();
+    }
 }

@@ -12,14 +12,15 @@ require dirname(__DIR__) . '/inc/rights.class.php';
 
 $failed = 0;
 
-function oneclick_assert(bool $cond, string $message): void {
-   global $failed;
-   if ($cond) {
-      echo "PASS  $message\n";
-      return;
-   }
-   $failed++;
-   echo "FAIL  $message\n";
+function oneclick_assert(bool $cond, string $message): void
+{
+    global $failed;
+    if ($cond) {
+        echo "PASS  $message\n";
+        return;
+    }
+    $failed++;
+    echo "FAIL  $message\n";
 }
 
 oneclick_assert(PluginOneclickRights::fromFlags(false, false) === 0, 'no flags => 0');
@@ -44,39 +45,39 @@ oneclick_assert(PluginOneclickRights::isValidTemplateId(12) === true, 'positive 
 
 $op = PluginOneclickRights::OPERATOR;
 oneclick_assert(
-   PluginOneclickRights::mayAttemptCreate($op, 5, [1]) === true,
-   'operator with group and template may attempt create'
+    PluginOneclickRights::mayAttemptCreate($op, 5, [1]) === true,
+    'operator with group and template may attempt create'
 );
 oneclick_assert(
-   PluginOneclickRights::mayAttemptCreate(0, 5, [1]) === false,
-   'no rights cannot attempt create'
+    PluginOneclickRights::mayAttemptCreate(0, 5, [1]) === false,
+    'no rights cannot attempt create'
 );
 oneclick_assert(
-   PluginOneclickRights::mayAttemptCreate($op, 0, [1]) === false,
-   'invalid template cannot attempt create'
+    PluginOneclickRights::mayAttemptCreate($op, 0, [1]) === false,
+    'invalid template cannot attempt create'
 );
 oneclick_assert(
-   PluginOneclickRights::mayAttemptCreate($op, 5, []) === false,
-   'no groups cannot attempt create'
+    PluginOneclickRights::mayAttemptCreate($op, 5, []) === false,
+    'no groups cannot attempt create'
 );
 oneclick_assert(
-   PluginOneclickRights::mayAttemptCreate(PluginOneclickRights::ADMIN, 9, [2]) === true,
-   'admin may attempt create'
+    PluginOneclickRights::mayAttemptCreate(PluginOneclickRights::ADMIN, 9, [2]) === true,
+    'admin may attempt create'
 );
 
 // Same gate applies to Change templates (shared rights helper).
 oneclick_assert(
-   PluginOneclickRights::mayAttemptCreate($op, 42, [5]) === true,
-   'operator may attempt change create with groups'
+    PluginOneclickRights::mayAttemptCreate($op, 42, [5]) === true,
+    'operator may attempt change create with groups'
 );
 oneclick_assert(
-   PluginOneclickRights::mayAttemptCreate(0, 42, [5]) === false,
-   'no rights cannot attempt change create'
+    PluginOneclickRights::mayAttemptCreate(0, 42, [5]) === false,
+    'no rights cannot attempt change create'
 );
 
 if ($failed > 0) {
-   echo "\n$failed test(s) failed.\n";
-   exit(1);
+    echo "\n$failed test(s) failed.\n";
+    exit(1);
 }
 
 echo "\nAll authz tests passed.\n";

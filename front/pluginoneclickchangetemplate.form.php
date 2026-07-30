@@ -29,12 +29,12 @@
  * -------------------------------------------------------------------------
  */
 
-include ('../../../inc/includes.php');
+include('../../../inc/includes.php');
 
 Session::checkLoginUser();
 
 if (!PluginOneclickTemplate::canAdminister()) {
-   Html::displayRightError();
+    Html::displayRightError();
 }
 
 $template = new PluginOneclickChangeTemplate();
@@ -45,29 +45,29 @@ if (isset($_POST['entities_id']) && !isset($_POST['add']) && !isset($_POST['upda
 }
 
 if (isset($_POST["add"])) {
-   $template->check(-1, CREATE, $_POST);
-   if ($template->add($_POST)) {
-       unset($_SESSION['plugin_oneclick_change_dump']);
-   }
-   Html::redirect($template->getSearchURL());
-} else if (isset($_POST["update"])) {
-   $template->check($_POST["id"], UPDATE);
-   if ($template->update($_POST)) {
-       unset($_SESSION['plugin_oneclick_change_dump']);
-   }
-   Html::back();
-} else if (isset($_POST["purge"])) {
-   $template->check($_POST["id"], PURGE);
-   $template->delete($_POST, 1);
-   unset($_SESSION['plugin_oneclick_change_dump']);
-   Html::redirect($template->getSearchURL());
+    $template->check(-1, CREATE, $_POST);
+    if ($template->add($_POST)) {
+        unset($_SESSION['plugin_oneclick_change_dump']);
+    }
+    Html::redirect($template->getSearchURL());
+} elseif (isset($_POST["update"])) {
+    $template->check($_POST["id"], UPDATE);
+    if ($template->update($_POST)) {
+        unset($_SESSION['plugin_oneclick_change_dump']);
+    }
+    Html::back();
+} elseif (isset($_POST["purge"])) {
+    $template->check($_POST["id"], PURGE);
+    $template->delete($_POST, 1);
+    unset($_SESSION['plugin_oneclick_change_dump']);
+    Html::redirect($template->getSearchURL());
 } else {
-   Html::header(
-      __('OneClick Change Templates', 'oneclick'),
-      $_SERVER['PHP_SELF'],
-      'admin',
-      'PluginOneclickTemplate'
-   );
-   $template->display(['id' => $_POST["id"] ?? $_GET["id"] ?? 0]);
-   Html::footer();
+    Html::header(
+        __('OneClick Change Templates', 'oneclick'),
+        $_SERVER['PHP_SELF'],
+        'admin',
+        'PluginOneclickTemplate'
+    );
+    $template->display(['id' => $_POST["id"] ?? $_GET["id"] ?? 0]);
+    Html::footer();
 }

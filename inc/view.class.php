@@ -30,7 +30,7 @@
  */
 
 if (!defined('GLPI_ROOT')) {
-   die("Sorry. You can't access this file directly");
+    die("Sorry. You can't access this file directly");
 }
 
 /**
@@ -41,20 +41,19 @@ if (!defined('GLPI_ROOT')) {
  */
 class PluginOneclickView
 {
-
    /**
     * Display a plugin Twig template (echoes output).
     *
     * @param string $template Path relative to templates/, e.g. dashboard.html.twig
     * @param array  $params   Template variables
     */
-   public static function display(string $template, array $params = []): void
-   {
-      \Glpi\Application\View\TemplateRenderer::getInstance()->display(
-         self::namespaced($template),
-         $params
-      );
-   }
+    public static function display(string $template, array $params = []): void
+    {
+        \Glpi\Application\View\TemplateRenderer::getInstance()->display(
+            self::namespaced($template),
+            $params
+        );
+    }
 
    /**
     * Render a plugin Twig template to a string.
@@ -62,35 +61,35 @@ class PluginOneclickView
     * @param string $template Path relative to templates/
     * @param array  $params   Template variables
     */
-   public static function render(string $template, array $params = []): string
-   {
-      return \Glpi\Application\View\TemplateRenderer::getInstance()->render(
-         self::namespaced($template),
-         $params
-      );
-   }
+    public static function render(string $template, array $params = []): string
+    {
+        return \Glpi\Application\View\TemplateRenderer::getInstance()->render(
+            self::namespaced($template),
+            $params
+        );
+    }
 
    /**
     * Capture echoed HTML from GLPI dropdowns / Html helpers for injection into Twig.
     *
     * @param callable $callback Callback that echoes markup
     */
-   public static function capture(callable $callback): string
-   {
-      ob_start();
-      $callback();
-      return (string) ob_get_clean();
-   }
+    public static function capture(callable $callback): string
+    {
+        ob_start();
+        $callback();
+        return (string) ob_get_clean();
+    }
 
    /**
     * @param string $template Relative template path or already-namespaced @oneclick/... path
     */
-   private static function namespaced(string $template): string
-   {
-      $template = ltrim($template, '/');
-      if (str_starts_with($template, '@')) {
-         return $template;
-      }
-      return '@oneclick/' . $template;
-   }
+    private static function namespaced(string $template): string
+    {
+        $template = ltrim($template, '/');
+        if (str_starts_with($template, '@')) {
+            return $template;
+        }
+        return '@oneclick/' . $template;
+    }
 }

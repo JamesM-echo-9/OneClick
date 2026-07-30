@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<ruleset name="OneClick">
+    <description>OneClick GLPI plugin — PSR-12 (GLPI-compatible exclusions)</description>
+
+    <file>setup.php</file>
+    <file>hook.php</file>
+    <file>front</file>
+    <file>inc</file>
+    <file>tests</file>
+
+    <exclude-pattern>*/vendor/*</exclude-pattern>
+    <exclude-pattern>*/compliance/*</exclude-pattern>
+    <exclude-pattern>*/tools/*</exclude-pattern>
+
+    <arg name="basepath" value="."/>
+    <arg name="colors"/>
+    <arg name="parallel" value="4"/>
+    <arg value="p"/>
+
+    <!-- Fail CI on errors; warnings (e.g. long lines) are reported but non-blocking. -->
+    <config name="ignore_warnings_on_exit" value="1"/>
+
+    <rule ref="PSR12">
+        <!-- GLPI plugins use global Plugin* classes and GLPI_ROOT guards. -->
+        <exclude name="PSR1.Classes.ClassDeclaration.MissingNamespace"/>
+        <exclude name="PSR1.Files.SideEffects"/>
+        <!-- CommonDBTM hooks use snake_case (post_addItem, etc.). -->
+        <exclude name="PSR1.Methods.CamelCapsMethodName"/>
+    </rule>
+
+    <rule ref="Generic.Files.LineLength">
+        <properties>
+            <property name="lineLimit" value="120"/>
+            <property name="absoluteLineLimit" value="200"/>
+        </properties>
+    </rule>
+</ruleset>

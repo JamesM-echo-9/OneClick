@@ -29,18 +29,18 @@
  * -------------------------------------------------------------------------
  */
 
-include ('../../../inc/includes.php');
+include('../../../inc/includes.php');
 
 Session::checkRight("profile", UPDATE);
 
 $profile = new PluginOneclickProfile();
 
 if (isset($_POST["add"])) {
-   $profile->add($_POST);
-   Html::back();
-} else if (isset($_POST["update"])) {
-   $profile->update($_POST);
-   Html::back();
+    $profile->add($_POST);
+    Html::back();
+} elseif (isset($_POST["update"])) {
+    $profile->update($_POST);
+    Html::back();
 } else {
-   Html::back();
+    Html::back();
 }

@@ -23,7 +23,7 @@ class RedirectBehaviorTest extends OneclickTestCase
 {
     /**
      * Test redirect URL for CLOSED ticket status
-     * 
+     *
      * This test verifies that when a ticket is created with CLOSED status,
      * the redirect logic points to the dashboard instead of the ticket view
      */
@@ -92,7 +92,7 @@ class RedirectBehaviorTest extends OneclickTestCase
 
     /**
      * Test redirect URL for non-CLOSED ticket status
-     * 
+     *
      * This test verifies that when a ticket is created with a status other than CLOSED,
      * the redirect logic points to the ticket view
      */
@@ -168,9 +168,9 @@ class RedirectBehaviorTest extends OneclickTestCase
 
     /**
      * Test redirect behavior for various ticket statuses
-     * 
+     *
      * Data provider test to verify redirect logic for all possible ticket statuses
-     * 
+     *
      * @dataProvider ticketStatusProvider
      */
     public function testRedirectBehaviorForAllStatuses(int $status, bool $shouldRedirectToDashboard): void
@@ -229,7 +229,7 @@ class RedirectBehaviorTest extends OneclickTestCase
 
     /**
      * Data provider for ticket statuses
-     * 
+     *
      * @return array<array{int, bool}>
      */
     public static function ticketStatusProvider(): array

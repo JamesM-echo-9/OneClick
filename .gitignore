@@ -37,9 +37,11 @@ yarn.lock
 
 # PHP dependencies (if using Composer)
 vendor/
-composer.lock
+composer.phar
+
+# Local lint tool downloads (CI installs via Composer)
+tools/*.phar
 
 # Test files and coverage
 tests/coverage/
-phpunit.xml
 .phpunit.result.cache

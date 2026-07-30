@@ -29,28 +29,28 @@
  * -------------------------------------------------------------------------
  */
 
-include ('../../../inc/includes.php');
+include('../../../inc/includes.php');
 
 Session::checkLoginUser();
 
 if (!PluginOneclickTemplate::canAdminister()) {
-   Html::displayRightError();
+    Html::displayRightError();
 }
 
 $template_group = new PluginOneclickChangeTemplateGroup();
 
 if (isset($_POST["add"])) {
-   $template_group->check(-1, CREATE, $_POST);
-   if ($template_group->add($_POST)) {
-      Html::back();
-   }
+    $template_group->check(-1, CREATE, $_POST);
+    if ($template_group->add($_POST)) {
+        Html::back();
+    }
 }
 
 if (isset($_POST["delete"]) || isset($_POST["purge"])) {
-   $id = (int) ($_POST["id"] ?? 0);
-   $template_group->check($id, isset($_POST["purge"]) ? PURGE : DELETE);
-   $template_group->delete($_POST, isset($_POST["purge"]) ? 1 : 0);
-   Html::back();
+    $id = (int) ($_POST["id"] ?? 0);
+    $template_group->check($id, isset($_POST["purge"]) ? PURGE : DELETE);
+    $template_group->delete($_POST, isset($_POST["purge"]) ? 1 : 0);
+    Html::back();
 }
 
 Html::back();

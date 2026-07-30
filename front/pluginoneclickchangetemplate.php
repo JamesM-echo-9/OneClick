@@ -29,12 +29,12 @@
  * -------------------------------------------------------------------------
  */
 
-include ('../../../inc/includes.php');
+include('../../../inc/includes.php');
 
 Session::checkLoginUser();
 
 if (!PluginOneclickTemplate::canAdminister()) {
-   Html::displayRightError();
+    Html::displayRightError();
 }
 
 Html::redirect('pluginoneclicktemplate.php');

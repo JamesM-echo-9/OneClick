@@ -1,9 +1,9 @@
 # Stage 2 — GLPI Marketplace readiness & release compliance (`oneclick`)
 
-**Status:** In progress — Waves A–C done (1.2.0); Waves D–F remaining  
+**Status:** In progress — Waves A–D done (1.2.1); Waves E–F remaining  
 **Depends on:** [Stage1.md](Stage1.md) complete (security / theme-native UI / baseline matrix)  
 **Saved:** 2026-07-30  
-**Current plugin version:** 1.2.0  
+**Current plugin version:** 1.2.1  
 **License:** GPLv3+ confirmed (2026-07-30) for GLPI Marketplace distribution  
 
 ## Goal
@@ -23,8 +23,8 @@ Stage 1 made the plugin **safe and usable**. Stage 2 makes it **marketplace-acce
 | Marketplace requirement | Current state | Severity |
 |-------------------------|---------------|----------|
 | Twig for all UI | Plugin `templates/` + `PluginOneclickView`; dashboard/forms/tabs migrated (1.2.0). Residual: CommonDBTM form chrome via core helpers | **Done (C)** |
-| No raw SQL / ORM only | Install uses raw `CREATE TABLE` via `$migration->addPostQuery`; Change runtime-`ALTER` removed in 1.1.2 | **High** |
-| phpcs / PSR-12 / GLPI standards | No phpcs config or CI lint gate; style inconsistent | **High** |
+| No raw SQL / ORM only | Install uses Migration `addField`/`addKey` + minimal id-only CREATE bootstrap (1.2.1); no runtime DDL; DML via `$DB->request` / CommonDBTM | **Done (D)** |
+| phpcs / PSR-12 / GLPI standards | `phpcs.xml.dist` (PSR-12 + GLPI exclusions); CI on push/PR | **Done (D)** |
 | Session + rights on every `front/` / `ajax/` | Ticket + Change fronts hardened (1.1.2) | **Done (B)** |
 | `setup.php` / `hook.php` / XML metadata | Change classes/tables registered in 1.1.2; XML still needs Composer-style constraints | **Medium** |
 | Directory name `oneclick` | Documented; preprod must stay lowercase | **Medium** (ops) |
@@ -102,7 +102,7 @@ Stage 1 hardened **Ticket** create/dashboard/admin. **Change** flows still look 
 | **D4** | PSR-12 / GLPI style pass | Indentation, braces, imports, naming across PHP | Consistent style; phpcs green |
 | **D5** | Wire lint into CI | Add workflow job (or extend release workflow) to run phpcs + authz tests on PR | PRs cannot merge with lint/test fail |
 
-**Wave D done when:** Coding standards and DB access match marketplace expectations.
+**Wave D done when:** Coding standards and DB access match marketplace expectations. ✅ (1.2.1)
 
 ---
 
@@ -201,4 +201,5 @@ flowchart TD
 | Date | Version | Notes |
 |------|---------|-------|
 | 2026-07-30 | 1.1.2 | Waves A–B: marketplace matrix, Change authz parity |
-| 2026-07-30 | 1.2.0 | Wave C: Twig UI (`templates/`, dashboard, tabs, Ticket/Change forms, preview JS) |  
+| 2026-07-30 | 1.2.0 | Wave C: Twig UI (`templates/`, dashboard, tabs, Ticket/Change forms, preview JS) |
+| 2026-07-30 | 1.2.1 | Wave D: Migration schema helpers, PSR-12 phpcs, CI lint+authz |  

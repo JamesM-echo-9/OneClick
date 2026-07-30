@@ -29,12 +29,12 @@
  * -------------------------------------------------------------------------
  */
 
-include ('../../../inc/includes.php');
+include('../../../inc/includes.php');
 
 Session::checkLoginUser();
 
 if (!PluginOneclickTemplate::canAdminister()) {
-   Html::displayRightError();
+    Html::displayRightError();
 }
 
 $template = new PluginOneclickTemplate();
@@ -45,24 +45,24 @@ if (isset($_POST['entities_id']) && !isset($_POST['add']) && !isset($_POST['upda
 }
 
 if (isset($_POST["add"])) {
-   $template->check(-1, CREATE, $_POST);
-   if ($template->add($_POST)) {
-       unset($_SESSION['plugin_oneclick_dump']);
-   }
-   $template->redirectToList();
-} else if (isset($_POST["update"])) {
-   $template->check($_POST["id"], UPDATE);
-   if ($template->update($_POST)) {
-       unset($_SESSION['plugin_oneclick_dump']);
-   }
-   Html::back();
-} else if (isset($_POST["delete"])) {
-   $template->check($_POST["id"], DELETE);
-   $template->delete($_POST);
-   unset($_SESSION['plugin_oneclick_dump']);
-   $template->redirectToList();
+    $template->check(-1, CREATE, $_POST);
+    if ($template->add($_POST)) {
+        unset($_SESSION['plugin_oneclick_dump']);
+    }
+    $template->redirectToList();
+} elseif (isset($_POST["update"])) {
+    $template->check($_POST["id"], UPDATE);
+    if ($template->update($_POST)) {
+        unset($_SESSION['plugin_oneclick_dump']);
+    }
+    Html::back();
+} elseif (isset($_POST["delete"])) {
+    $template->check($_POST["id"], DELETE);
+    $template->delete($_POST);
+    unset($_SESSION['plugin_oneclick_dump']);
+    $template->redirectToList();
 } else {
-   Html::header(__('OneClick Templates', 'oneclick'), $_SERVER['PHP_SELF'], "admin", "PluginOneclickTemplate");
-   $template->display(['id' => $_POST["id"] ?? $_GET["id"] ?? 0]);
-   Html::footer();
+    Html::header(__('OneClick Templates', 'oneclick'), $_SERVER['PHP_SELF'], "admin", "PluginOneclickTemplate");
+    $template->display(['id' => $_POST["id"] ?? $_GET["id"] ?? 0]);
+    Html::footer();
 }

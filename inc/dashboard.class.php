@@ -30,32 +30,36 @@
  */
 
 if (!defined('GLPI_ROOT')) {
-   die("Sorry. You can't access this file directly");
+    die("Sorry. You can't access this file directly");
 }
 
-class PluginOneclickDashboard extends CommonGLPI {
+class PluginOneclickDashboard extends CommonGLPI
+{
+    public static function getTypeName($nb = 0)
+    {
+        return __('OneClick Dashboard', 'oneclick');
+    }
 
-   static function getTypeName($nb = 0) {
-      return __('OneClick Dashboard', 'oneclick');
-   }
+    public static function getMenuName()
+    {
+        return __('OneClick Dashboard', 'oneclick');
+    }
 
-   static function getMenuName() {
-      return __('OneClick Dashboard', 'oneclick');
-   }
+    public static function getMenuContent()
+    {
+        if (!PluginOneclickTemplate::canOperate()) {
+            return [];
+        }
 
-   static function getMenuContent() {
-      if (!PluginOneclickTemplate::canOperate()) {
-         return [];
-      }
-
-      return [
+        return [
          'title' => self::getMenuName(),
          'page'  => Plugin::getWebDir('oneclick') . '/front/dashboard.php',
          'icon'  => 'ti ti-dashboard',
-      ];
-   }
+        ];
+    }
 
-   static function canView(): bool {
-      return PluginOneclickTemplate::canOperate();
-   }
+    public static function canView(): bool
+    {
+        return PluginOneclickTemplate::canOperate();
+    }
 }

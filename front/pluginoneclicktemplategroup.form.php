@@ -29,34 +29,34 @@
  * -------------------------------------------------------------------------
  */
 
-include ('../../../inc/includes.php');
+include('../../../inc/includes.php');
 
 Session::checkLoginUser();
 
 if (!PluginOneclickTemplate::canAdminister()) {
-   Html::displayRightError();
+    Html::displayRightError();
 }
 
 $templategroup = new PluginOneclickTemplateGroup();
 
 if (isset($_POST['add'])) {
-   $templategroup->check(-1, CREATE, $_POST);
-   $templategroup->add($_POST);
+    $templategroup->check(-1, CREATE, $_POST);
+    $templategroup->add($_POST);
 
-   if (isset($_POST['plugin_oneclick_templates_id'])) {
-      Html::redirect(
-         Toolbox::getItemTypeFormURL('PluginOneclickTemplate')
-         . '?id=' . (int) $_POST['plugin_oneclick_templates_id']
-         . '&forcetab=PluginOneclickTemplateGroup$1'
-      );
-   }
-   Html::back();
+    if (isset($_POST['plugin_oneclick_templates_id'])) {
+        Html::redirect(
+            Toolbox::getItemTypeFormURL('PluginOneclickTemplate')
+            . '?id=' . (int) $_POST['plugin_oneclick_templates_id']
+            . '&forcetab=PluginOneclickTemplateGroup$1'
+        );
+    }
+    Html::back();
 }
 
 if (isset($_POST['purge'])) {
-   $templategroup->check((int) $_POST['id'], PURGE);
-   $templategroup->delete($_POST);
-   Html::back();
+    $templategroup->check((int) $_POST['id'], PURGE);
+    $templategroup->delete($_POST);
+    Html::back();
 }
 
 Html::back();

@@ -34,48 +34,48 @@ include('../../../inc/includes.php');
 Session::checkLoginUser();
 
 if (!PluginOneclickTemplate::canOperate()) {
-   Html::displayRightError();
+    Html::displayRightError();
 }
 
 if (!isset($_POST['template_id'])) {
-   Html::back();
+    Html::back();
 }
 
 $template_id = (int) $_POST['template_id'];
 
 if (!PluginOneclickChangeTemplate::canCurrentUserUseTemplate($template_id)) {
-   Session::addMessageAfterRedirect(
-      __('You are not allowed to use this template', 'oneclick'),
-      false,
-      ERROR
-   );
-   Html::back();
+    Session::addMessageAfterRedirect(
+        __('You are not allowed to use this template', 'oneclick'),
+        false,
+        ERROR
+    );
+    Html::back();
 }
 
 if (!Session::haveRight(Change::$rightname, CREATE)) {
-   Html::displayRightError();
+    Html::displayRightError();
 }
 
 $template = new PluginOneclickChangeTemplate();
 if (!$template->getFromDB($template_id)) {
-   Session::addMessageAfterRedirect(__('Template not found', 'oneclick'), false, ERROR);
-   Html::back();
+    Session::addMessageAfterRedirect(__('Template not found', 'oneclick'), false, ERROR);
+    Html::back();
 }
 
 $content = $template->fields['content'];
 $changeData = json_decode($content, true);
 
 if ($changeData === null || empty($changeData)) {
-   Session::addMessageAfterRedirect(__('Invalid template content', 'oneclick'), false, ERROR);
-   Html::back();
+    Session::addMessageAfterRedirect(__('Invalid template content', 'oneclick'), false, ERROR);
+    Html::back();
 }
 
 // Use template's entity (or current if not set)
 if (!empty($template->fields['entities_id'])) {
-   $changeData['entities_id'] = $template->fields['entities_id'];
-   $changeData['is_recursive'] = $template->fields['is_recursive'];
+    $changeData['entities_id'] = $template->fields['entities_id'];
+    $changeData['is_recursive'] = $template->fields['is_recursive'];
 } else {
-   $changeData['entities_id'] = $_SESSION['glpiactive_entity'];
+    $changeData['entities_id'] = $_SESSION['glpiactive_entity'];
 }
 
 // Set requester to current user
@@ -83,25 +83,25 @@ $changeData['_users_id_requester'] = Session::getLoginUserID();
 
 // Default ACCEPTED for standard/quick change logging (product intent).
 if (!isset($changeData['status'])) {
-   $changeData['status'] = Change::ACCEPTED;
+    $changeData['status'] = Change::ACCEPTED;
 }
 
 // Template stores actiontime in minutes; Change expects seconds.
 if (isset($changeData['actiontime']) && $changeData['actiontime'] > 0) {
-   $changeData['actiontime'] = $changeData['actiontime'] * 60;
+    $changeData['actiontime'] = $changeData['actiontime'] * 60;
 }
 
 $change = new Change();
 $newID = $change->add($changeData);
 
 if ($newID) {
-   PluginOneclickAudit::logEvent(
-      PluginOneclickAudit::ACTION_CHANGE_CREATE,
-      $template_id,
-      (int) $newID
-   );
-   Session::addMessageAfterRedirect(__('Change created successfully', 'oneclick'), true);
-   Html::redirect(Change::getFormURLWithID($newID));
+    PluginOneclickAudit::logEvent(
+        PluginOneclickAudit::ACTION_CHANGE_CREATE,
+        $template_id,
+        (int) $newID
+    );
+    Session::addMessageAfterRedirect(__('Change created successfully', 'oneclick'), true);
+    Html::redirect(Change::getFormURLWithID($newID));
 }
 
 Session::addMessageAfterRedirect(__('Error creating change', 'oneclick'), false, ERROR);

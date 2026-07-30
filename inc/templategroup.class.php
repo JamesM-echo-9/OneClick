@@ -30,51 +30,50 @@
  */
 
 if (!defined('GLPI_ROOT')) {
-   die("Sorry. You can't access this file directly");
+    die("Sorry. You can't access this file directly");
 }
 
 class PluginOneclickTemplateGroup extends CommonDBRelation
 {
+    public static $itemtype_1 = 'PluginOneclickTemplate';
+    public static $items_id_1 = 'plugin_oneclick_templates_id';
+    public static $itemtype_2 = 'Group';
+    public static $items_id_2 = 'groups_id';
 
-   static public $itemtype_1 = 'PluginOneclickTemplate';
-   static public $items_id_1 = 'plugin_oneclick_templates_id';
-   static public $itemtype_2 = 'Group';
-   static public $items_id_2 = 'groups_id';
+    public static function getTable($classname = null)
+    {
+        return 'glpi_plugin_oneclick_templates_groups';
+    }
 
-   static function getTable($classname = null)
-   {
-      return 'glpi_plugin_oneclick_templates_groups';
-   }
+    public static function getTypeName($nb = 0)
+    {
+        return _n('Group', 'Groups', $nb);
+    }
 
-   static function getTypeName($nb = 0)
-   {
-      return _n('Group', 'Groups', $nb);
-   }
+    public function getTabNameForItem(CommonGLPI $item, $withtemplate = 0)
+    {
+        if ($item->getType() == 'PluginOneclickTemplate') {
+            return _n('Group', 'Groups', 2);
+        }
+        return '';
+    }
 
-   function getTabNameForItem(CommonGLPI $item, $withtemplate = 0)
-   {
-      if ($item->getType() == 'PluginOneclickTemplate') {
-         return _n('Group', 'Groups', 2);
-      }
-      return '';
-   }
+    public static function displayTabContentForItem(CommonGLPI $item, $tabnum = 1, $withtemplate = 0)
+    {
+        if ($item->getType() == 'PluginOneclickTemplate') {
+            self::showForTemplate($item);
+        }
+        return true;
+    }
 
-   static function displayTabContentForItem(CommonGLPI $item, $tabnum = 1, $withtemplate = 0)
-   {
-      if ($item->getType() == 'PluginOneclickTemplate') {
-         self::showForTemplate($item);
-      }
-      return true;
-   }
+    public static function showForTemplate($item)
+    {
+        global $DB;
 
-   static function showForTemplate($item)
-   {
-      global $DB;
+        $ID = $item->getID();
+        $can_edit = $item->can($ID, UPDATE);
 
-      $ID = $item->getID();
-      $can_edit = $item->can($ID, UPDATE);
-
-      $iterator = $DB->request([
+        $iterator = $DB->request([
          'SELECT' => [
             'tg.id',
             'g.name',
@@ -86,27 +85,27 @@ class PluginOneclickTemplateGroup extends CommonDBRelation
             ],
          ],
          'WHERE' => ['tg.plugin_oneclick_templates_id' => $ID],
-      ]);
+        ]);
 
-      $groups = [];
-      foreach ($iterator as $data) {
-         $groups[] = [
+        $groups = [];
+        foreach ($iterator as $data) {
+            $groups[] = [
             'name'        => $data['name'],
             'delete_form' => $can_edit
                ? PluginOneclickView::capture(static function () use ($data) {
                   Html::showSimpleForm(
-                     'pluginoneclicktemplategroup.form.php',
-                     'purge',
-                     _x('button', 'Delete'),
-                     ['id' => $data['id']],
-                     'ti-trash'
+                      'pluginoneclicktemplategroup.form.php',
+                      'purge',
+                      _x('button', 'Delete'),
+                      ['id' => $data['id']],
+                      'ti-trash'
                   );
                })
                : '',
-         ];
-      }
+            ];
+        }
 
-      PluginOneclickView::display('template_groups.html.twig', [
+        PluginOneclickView::display('template_groups.html.twig', [
          'can_edit'          => $can_edit,
          'form_action'       => 'pluginoneclicktemplategroup.form.php',
          'template_id'       => $ID,
@@ -117,7 +116,6 @@ class PluginOneclickTemplateGroup extends CommonDBRelation
             Group::dropdown(['name' => 'groups_id', 'entity' => $item->fields['entities_id']]);
          }),
          'groups'            => $groups,
-      ]);
-   }
-
+        ]);
+    }
 }

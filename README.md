@@ -286,6 +286,17 @@ Templates store ticket data as JSON:
 - ✅ Use "All entities" for organization-wide templates
 - ✅ Test templates in target entities before deployment
 
+## Development
+
+```bash
+# Authorisation smoke tests (no GLPI required)
+composer test
+# or: php tests/run_authz_tests.php
+
+# PSR-12 lint (CI uses Composer; locally you can also use tools/phpcs.phar)
+composer phpcs
+```
+
 ## Support
 
 ### Getting Help
@@ -303,6 +314,12 @@ When reporting issues, include:
 - Expected vs actual behavior
 
 ## Version History
+
+### v1.2.1
+- Migration-centric install schema; PSR-12 phpcs + CI
+
+### v1.2.0
+- Twig UI migration for marketplace readiness
 
 ### v1.1.0
 - Stage 1 hardening: authorisation on create/dashboard/admin, entity + group checks

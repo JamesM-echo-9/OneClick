@@ -30,51 +30,50 @@
  */
 
 if (!defined('GLPI_ROOT')) {
-   die("Sorry. You can't access this file directly");
+    die("Sorry. You can't access this file directly");
 }
 
 class PluginOneclickChangeTemplateGroup extends CommonDBRelation
 {
-
-   static function getTable($relative = false)
-   {
-      return 'glpi_plugin_oneclick_changetemplategroups';
-   }
+    public static function getTable($relative = false)
+    {
+        return 'glpi_plugin_oneclick_changetemplategroups';
+    }
 
    // From CommonDBRelation
-   static public $itemtype_1 = 'PluginOneclickChangeTemplate';
-   static public $items_id_1 = 'plugin_oneclick_changetemplates_id';
-   static public $itemtype_2 = 'Group';
-   static public $items_id_2 = 'groups_id';
+    public static $itemtype_1 = 'PluginOneclickChangeTemplate';
+    public static $items_id_1 = 'plugin_oneclick_changetemplates_id';
+    public static $itemtype_2 = 'Group';
+    public static $items_id_2 = 'groups_id';
 
-   function getTabNameForItem(CommonGLPI $item, $withtemplate = 0)
-   {
-      if ($item->getType() == 'PluginOneclickChangeTemplate') {
-         return _n('Group', 'Groups', Session::getPluralNumber());
-      }
-      return '';
-   }
+    public function getTabNameForItem(CommonGLPI $item, $withtemplate = 0)
+    {
+        if ($item->getType() == 'PluginOneclickChangeTemplate') {
+            return _n('Group', 'Groups', Session::getPluralNumber());
+        }
+        return '';
+    }
 
-   static function displayTabContentForItem(CommonGLPI $item, $tabnum = 1, $withtemplate = 0)
-   {
-      if ($item->getType() == 'PluginOneclickChangeTemplate' && $item instanceof PluginOneclickChangeTemplate) {
-         self::showForChangeTemplate($item);
-      }
-      return true;
-   }
+    public static function displayTabContentForItem(CommonGLPI $item, $tabnum = 1, $withtemplate = 0)
+    {
+        if ($item->getType() == 'PluginOneclickChangeTemplate' && $item instanceof PluginOneclickChangeTemplate) {
+            self::showForChangeTemplate($item);
+        }
+        return true;
+    }
 
-   static function showForChangeTemplate(PluginOneclickChangeTemplate $template)
-   {
-      global $DB;
+    public static function showForChangeTemplate(PluginOneclickChangeTemplate $template)
+    {
+        global $DB;
 
-      $ID = $template->getID();
-      if (!$template->can($ID, READ)) {
-         return false;
-      }
+        $ID = $template->getID();
+        if (!$template->can($ID, READ)) {
+            return false;
+        }
 
-      $canedit = $template->can($ID, UPDATE);
+        $canedit = $template->can($ID, UPDATE);
 
-      $iterator = $DB->request([
+        $iterator = $DB->request([
          'SELECT' => [
             'tg.id',
             'g.name',
@@ -89,27 +88,27 @@ class PluginOneclickChangeTemplateGroup extends CommonDBRelation
             ],
          ],
          'WHERE' => ['tg.plugin_oneclick_changetemplates_id' => $ID],
-      ]);
+        ]);
 
-      $groups = [];
-      foreach ($iterator as $data) {
-         $groups[] = [
+        $groups = [];
+        foreach ($iterator as $data) {
+            $groups[] = [
             'name'        => $data['name'],
             'delete_form' => $canedit
                ? PluginOneclickView::capture(static function () use ($data) {
                   Html::showSimpleForm(
-                     'pluginoneclicktemplatechangegroup.form.php',
-                     'delete',
-                     _x('button', 'Delete'),
-                     ['id' => $data['id']],
-                     'ti-trash'
+                      'pluginoneclicktemplatechangegroup.form.php',
+                      'delete',
+                      _x('button', 'Delete'),
+                      ['id' => $data['id']],
+                      'ti-trash'
                   );
                })
                : '',
-         ];
-      }
+            ];
+        }
 
-      PluginOneclickView::display('template_groups.html.twig', [
+        PluginOneclickView::display('template_groups.html.twig', [
          'can_edit'          => $canedit,
          'form_action'       => 'pluginoneclicktemplatechangegroup.form.php',
          'template_id'       => $ID,
@@ -120,6 +119,6 @@ class PluginOneclickChangeTemplateGroup extends CommonDBRelation
             Group::dropdown(['name' => 'groups_id', 'entity' => $template->fields['entities_id']]);
          }),
          'groups'            => $groups,
-      ]);
-   }
+        ]);
+    }
 }

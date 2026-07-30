@@ -69,7 +69,7 @@ abstract class OneclickTestCase extends TestCase
 
     /**
      * Create a test entity
-     * 
+     *
      * @return int Entity ID
      */
     protected function createTestEntity(): int
@@ -85,7 +85,7 @@ abstract class OneclickTestCase extends TestCase
 
     /**
      * Create a test group
-     * 
+     *
      * @param int $entity_id Entity ID
      * @return int Group ID
      */
@@ -102,7 +102,7 @@ abstract class OneclickTestCase extends TestCase
 
     /**
      * Create a test ITIL category
-     * 
+     *
      * @return int Category ID
      */
     protected function createTestCategory(): int

@@ -29,53 +29,53 @@
  * -------------------------------------------------------------------------
  */
 
-include ('../../../inc/includes.php');
+include('../../../inc/includes.php');
 
 Session::checkLoginUser();
 
 if (!PluginOneclickTemplate::canOperate()) {
-   Html::displayRightError();
+    Html::displayRightError();
 }
 
 if (!isset($_POST['template_id'])) {
-   Html::back();
+    Html::back();
 }
 
 $template_id = (int) $_POST['template_id'];
 
 if (!PluginOneclickTemplate::canCurrentUserUseTemplate($template_id)) {
-   Session::addMessageAfterRedirect(
-      __('You are not allowed to use this template', 'oneclick'),
-      false,
-      ERROR
-   );
-   Html::back();
+    Session::addMessageAfterRedirect(
+        __('You are not allowed to use this template', 'oneclick'),
+        false,
+        ERROR
+    );
+    Html::back();
 }
 
 if (!Session::haveRight(Ticket::$rightname, CREATE)) {
-   Html::displayRightError();
+    Html::displayRightError();
 }
 
 $template = new PluginOneclickTemplate();
 if (!$template->getFromDB($template_id)) {
-   Session::addMessageAfterRedirect(__('Template not found', 'oneclick'), false, ERROR);
-   Html::back();
+    Session::addMessageAfterRedirect(__('Template not found', 'oneclick'), false, ERROR);
+    Html::back();
 }
 
 $content = $template->fields['content'];
 $ticketData = json_decode($content, true);
 
 if ($ticketData === null || empty($ticketData)) {
-   Session::addMessageAfterRedirect(__('Invalid template content', 'oneclick'), false, ERROR);
-   Html::back();
+    Session::addMessageAfterRedirect(__('Invalid template content', 'oneclick'), false, ERROR);
+    Html::back();
 }
 
 // Use template's entity (or current if not set)
 if (!empty($template->fields['entities_id'])) {
-   $ticketData['entities_id'] = $template->fields['entities_id'];
-   $ticketData['is_recursive'] = $template->fields['is_recursive'];
+    $ticketData['entities_id'] = $template->fields['entities_id'];
+    $ticketData['is_recursive'] = $template->fields['is_recursive'];
 } else {
-   $ticketData['entities_id'] = $_SESSION['glpiactive_entity'];
+    $ticketData['entities_id'] = $_SESSION['glpiactive_entity'];
 }
 
 // Set requester to current user
@@ -83,25 +83,25 @@ $ticketData['_users_id_requester'] = Session::getLoginUserID();
 
 // Default CLOSED supports quick logging of already-resolved incidents (product intent).
 if (!isset($ticketData['status'])) {
-   $ticketData['status'] = Ticket::CLOSED;
+    $ticketData['status'] = Ticket::CLOSED;
 }
 
 // Template stores actiontime in minutes; Ticket expects seconds.
 if (isset($ticketData['actiontime']) && $ticketData['actiontime'] > 0) {
-   $ticketData['actiontime'] = $ticketData['actiontime'] * 60;
+    $ticketData['actiontime'] = $ticketData['actiontime'] * 60;
 }
 
 $ticket = new Ticket();
 $newID = $ticket->add($ticketData);
 
 if ($newID) {
-   PluginOneclickAudit::logEvent(
-      PluginOneclickAudit::ACTION_TICKET_CREATE,
-      $template_id,
-      (int) $newID
-   );
-   Session::addMessageAfterRedirect(__('Ticket created successfully', 'oneclick'), true);
-   Html::redirect(Ticket::getFormURLWithID($newID));
+    PluginOneclickAudit::logEvent(
+        PluginOneclickAudit::ACTION_TICKET_CREATE,
+        $template_id,
+        (int) $newID
+    );
+    Session::addMessageAfterRedirect(__('Ticket created successfully', 'oneclick'), true);
+    Html::redirect(Ticket::getFormURLWithID($newID));
 }
 
 Session::addMessageAfterRedirect(__('Error creating ticket', 'oneclick'), false, ERROR);
