@@ -4,7 +4,7 @@
 **Host:** GLPI (https://glpi-project.org)  
 **Marketplace target:** [GLPI Marketplace](https://plugins.glpi-project.org)  
 **License:** GPLv3+ (confirmed 2026-07-30 for marketplace distribution)  
-**Plugin version:** 1.2.1  
+**Plugin version:** 1.2.2  
 **Saved:** 2026-07-30  
 
 Tag meanings follow [compliance/compliance-guidance.md](compliance/compliance-guidance.md):
@@ -100,7 +100,7 @@ Default ticket status when unset in template: **CLOSED** (intentional quick logg
 | Static analysis | [ADOPT] / [OWN] | Prefer org SAST; plugin-owned review on authz paths. |
 | Documentation | [OWN] | README, INSTALL, admin/operator guides, this matrix, Stage1.md. |
 | Code review | [ADOPT] | Org process. |
-| Semantic versioning / CHANGELOG | [OWN] | See CHANGELOG.md; plugin version 1.2.1. |
+| Semantic versioning / CHANGELOG | [OWN] | See CHANGELOG.md; plugin version 1.2.2. |
 
 ## DevOps & CI/CD
 
@@ -145,12 +145,13 @@ See [regulations-standards.md](compliance/regulations-standards.md) §GLPI Marke
 | Rights validation on all entry points | [OWN] | Ticket hardened Stage 1; Change create/admin hardened 1.1.2. |
 | setup.php (plugin_version + plugin_init) | [OWN] | Present; registers Ticket + Change classes (1.1.2). |
 | hook.php (install/uninstall) | [OWN] | Present; Change tables + audits + Super-Admin rights (1.1.2); Migration-centric schema (1.2.1). |
-| myplugin.xml metadata file | [OWN] | `manifest.xml` present; Composer-style constraints / public descriptor Stage 2 Wave E. |
-| Clean uninstall (no orphaned data) | [OWN] | Drops plugin tables including Change + audits; verify on preprod Wave E. |
+| myplugin.xml metadata file | [OWN] | `oneclick.xml` (marketplace) + `manifest.xml`; key `oneclick`, license, authors, `^11.0`. |
+| Clean uninstall (no orphaned data) | [OWN] | Uninstall drops all `glpi_plugin_oneclick_*` tables; checklist in docs/UNINSTALL_CHECKLIST.md (preprod sign-off). |
+| Directory naming / structure | [OWN] | Key `oneclick`; INSTALL/README enforce lowercase path. |
+| Public release archive | [OWN] | GitHub Releases: `oneclick-X.Y.Z.tar.gz` via fixed workflow (extracts to `oneclick/setup.php`). |
+| Public XML descriptor | [OWN] | https://raw.githubusercontent.com/JamesM-echo-9/OneClick/main/oneclick.xml |
+| Version constraints in XML | [OWN] | Composer-style `^11.0` in oneclick.xml versions. |
 | Naming conventions (dir, tables, FKs) | [OWN] | Key `oneclick`; tables `glpi_plugin_oneclick_*`; dir must be lowercase `oneclick`. |
-| Public release archive | [OWN] | GitHub Releases workflow exists; fix packaging root Stage 2 Wave E. |
-| Public XML descriptor | [OWN] | **Gap** — publish stable XML URL Wave E. |
-| Version constraints in XML | [OWN] | Currently min GLPI 11.0.0; move to Composer-style `^11.0` Wave E. |
 
 ---
 

@@ -1,9 +1,9 @@
 # Stage 2 — GLPI Marketplace readiness & release compliance (`oneclick`)
 
-**Status:** In progress — Waves A–D done (1.2.1); Waves E–F remaining  
+**Status:** In progress — Waves A–E done (1.2.2); Wave F remaining  
 **Depends on:** [Stage1.md](Stage1.md) complete (security / theme-native UI / baseline matrix)  
 **Saved:** 2026-07-30  
-**Current plugin version:** 1.2.1  
+**Current plugin version:** 1.2.2  
 **License:** GPLv3+ confirmed (2026-07-30) for GLPI Marketplace distribution  
 
 ## Goal
@@ -28,7 +28,7 @@ Stage 1 made the plugin **safe and usable**. Stage 2 makes it **marketplace-acce
 | Session + rights on every `front/` / `ajax/` | Ticket + Change fronts hardened (1.1.2) | **Done (B)** |
 | `setup.php` / `hook.php` / XML metadata | Change classes/tables registered in 1.1.2; XML still needs Composer-style constraints | **Medium** |
 | Directory name `oneclick` | Documented; preprod must stay lowercase | **Medium** (ops) |
-| Public release archive + public XML | Release workflow exists but tar transform assumes nested `OneClick/`; XML not published as marketplace descriptor | **High** |
+| Public release archive + public XML | Release workflow packages `oneclick/`; `oneclick.xml` on `main` with `^11.0` + download_url | **Done (E)** |
 | Clean uninstall | Drops Ticket + Change + audit tables; verify on preprod | **Medium** |
 | `COMPLIANCE.md` marketplace section | Added in Wave A (1.1.2) | **Done (A)** |
 | Compliance audit automation | Scripts in `compliance/` not wired into project CI / habit | **Medium** |
@@ -116,7 +116,9 @@ Stage 1 hardened **Ticket** create/dashboard/admin. **Change** flows still look 
 | **E4** | Clean uninstall verification | Documented test: uninstall drops all `glpi_plugin_oneclick_*` tables; no orphan menus/config; reinstall works | Checklist signed on preprod |
 | **E5** | Naming / install docs | Keep forcing lowercase `oneclick` directory; INSTALL/README marketplace section | Docs match marketplace + Stage 1 lessons |
 
-**Wave E done when:** A stranger can download the official archive and submit/list the plugin on the marketplace structure checklist.
+**Wave E done when:** A stranger can download the official archive and submit/list the plugin on the marketplace structure checklist. ✅ (1.2.2 — tag `v1.2.2` / Release publishes the archive; XML live on `main`)
+
+**E2 note:** Public XML URL is the raw file on `main`. The `download_url` becomes valid after tagging `v1.2.2` (Wave F6 / release workflow). Uninstall checklist is ready for preprod sign-off (E4).
 
 ---
 
@@ -202,4 +204,5 @@ flowchart TD
 |------|---------|-------|
 | 2026-07-30 | 1.1.2 | Waves A–B: marketplace matrix, Change authz parity |
 | 2026-07-30 | 1.2.0 | Wave C: Twig UI (`templates/`, dashboard, tabs, Ticket/Change forms, preview JS) |
-| 2026-07-30 | 1.2.1 | Wave D: Migration schema helpers, PSR-12 phpcs, CI lint+authz |  
+| 2026-07-30 | 1.2.1 | Wave D: Migration schema helpers, PSR-12 phpcs, CI lint+authz |
+| 2026-07-30 | 1.2.2 | Wave E: oneclick.xml, fixed release packaging, INSTALL/uninstall docs |  

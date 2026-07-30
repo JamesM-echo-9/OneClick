@@ -9,43 +9,79 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    
+
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
-      
-    - name: Get version from setup.php
-      id: get_version
-      run: |
-        VERSION=$(grep "PLUGIN_ONECLICK_VERSION" setup.php | cut -d "'" -f 4)
-        echo "version=$VERSION" >> $GITHUB_OUTPUT
-        
-    - name: Create release package
-      run: |
-        cd ..
-        tar -czf oneclick-${{ steps.get_version.outputs.version }}.tar.gz \
-          --transform 's,^OneClick,oneclick,' \
-          --exclude='.git' \
-          --exclude='.github' \
-          --exclude='*.swp' \
-          --exclude='*.swo' \
-          --exclude='*~' \
-          --exclude='.gitignore' \
-          OneClick/
-        
-    - name: Generate checksums
-      run: |
-        cd ..
-        md5sum oneclick-${{ steps.get_version.outputs.version }}.tar.gz > checksums.txt
-        sha256sum oneclick-${{ steps.get_version.outputs.version }}.tar.gz >> checksums.txt
-        
-    - name: Create Release
-      uses: softprops/action-gh-release@v1
-      if: startsWith(github.ref, 'refs/tags/')
-      with:
-        files: |
-          ../oneclick-${{ steps.get_version.outputs.version }}.tar.gz
-          ../checksums.txt
-        body_path: docs/RELEASE_NOTES_v${{ steps.get_version.outputs.version }}.md
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Get version from setup.php
+        id: get_version
+        run: |
+          VERSION=$(grep "PLUGIN_ONECLICK_VERSION" setup.php | cut -d "'" -f 4)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Building oneclick-${VERSION}.tar.gz"
+
+      - name: Create release package
+        run: |
+          VERSION="${{ steps.get_version.outputs.version }}"
+          STAGE="$(mktemp -d)"
+          mkdir -p "${STAGE}/oneclick"
+
+          # Repo root IS the plugin; stage as plugins/oneclick/
+          rsync -a \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='.vscode/' \
+            --exclude='compliance/' \
+            --exclude='vendor/' \
+            --exclude='tools/' \
+            --exclude='composer.phar' \
+            --exclude='*.swp' \
+            --exclude='*.swo' \
+            --exclude='*~' \
+            --exclude='.DS_Store' \
+            --exclude='Thumbs.db' \
+            --exclude='desktop.ini' \
+            --exclude='*.docx' \
+            ./ "${STAGE}/oneclick/"
+
+          tar -czf "oneclick-${VERSION}.tar.gz" -C "${STAGE}" oneclick
+          tar -tzf "oneclick-${VERSION}.tar.gz" | head -n 20
+          test -n "$(tar -tzf "oneclick-${VERSION}.tar.gz" | grep '^oneclick/setup.php$')"
+
+      - name: Generate checksums
+        run: |
+          VERSION="${{ steps.get_version.outputs.version }}"
+          md5sum "oneclick-${VERSION}.tar.gz" > checksums.txt
+          sha256sum "oneclick-${VERSION}.tar.gz" >> checksums.txt
+          cat checksums.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: |
+            oneclick-${{ steps.get_version.outputs.version }}.tar.gz
+            checksums.txt
+          body: |
+            OneClick plugin **${{ steps.get_version.outputs.version }}** for GLPI 11.
+
+            ## Install
+            Extract so you get `plugins/oneclick/setup.php` (lowercase folder name).
+
+            ## Marketplace descriptor
+            Public XML: https://raw.githubusercontent.com/JamesM-echo-9/OneClick/main/oneclick.xml
+
+            See CHANGELOG.md for details.
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload artifacts (workflow_dispatch)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: oneclick-${{ steps.get_version.outputs.version }}
+          path: |
+            oneclick-${{ steps.get_version.outputs.version }}.tar.gz
+            checksums.txt

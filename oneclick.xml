@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+   <name>OneClick</name>
+   <key>oneclick</key>
+   <state>stable</state>
+   <logo>https://raw.githubusercontent.com/JamesM-echo-9/OneClick/main/logo.png</logo>
+   <description>
+      <short>
+         <en>One-click Ticket and Change creation from group-assigned templates for GLPI 11.</en>
+         <fr>Création en un clic de Tickets et Changements à partir de modèles assignés aux groupes pour GLPI 11.</fr>
+      </short>
+      <long>
+         <en><![CDATA[
+OneClick lets helpdesk operators create **Tickets** and **Changes** from pre-defined templates in one click.
+
+## Features
+- Ticket and Change templates with Simple/Complex configuration
+- Group-based template visibility and entity support
+- Operator dashboard and admin template management
+- Twig UI aligned with the active GLPI theme
+- Profile rights: Operator and Admin
+- Audit trail for template and create events
+
+## Requirements
+- GLPI `^11.0` (11.0.0 or later in the 11.x line)
+- PHP 8.2+
+- Directory name must be `plugins/oneclick` (lowercase)
+
+## License
+GPLv3+
+
+See [README](https://github.com/JamesM-echo-9/OneClick/blob/main/README.md) and [INSTALL](https://github.com/JamesM-echo-9/OneClick/blob/main/INSTALL.md).
+         ]]></en>
+         <fr><![CDATA[
+OneClick permet aux opérateurs du support de créer des **Tickets** et des **Changements** à partir de modèles prédéfinis en un clic.
+
+## Fonctionnalités
+- Modèles Ticket et Change (vues Simple/Complexe)
+- Visibilité par groupes et support multi-entités
+- Tableau de bord opérateur et administration des modèles
+- Interface Twig alignée sur le thème GLPI
+- Droits de profil : Opérateur et Admin
+- Journal d'audit
+
+## Prérequis
+- GLPI `^11.0`
+- PHP 8.2+
+- Dossier `plugins/oneclick` (minuscules)
+
+Licence GPLv3+. Voir le README du dépôt.
+         ]]></fr>
+      </long>
+   </description>
+   <homepage>https://www.echo-9.org/OneClick.php</homepage>
+   <download>https://github.com/JamesM-echo-9/OneClick/releases</download>
+   <issues>https://github.com/JamesM-echo-9/OneClick/issues</issues>
+   <readme>https://raw.githubusercontent.com/JamesM-echo-9/OneClick/main/README.md</readme>
+   <authors>
+      <author>Echo-9</author>
+   </authors>
+   <versions>
+      <version>
+         <num>1.2.2</num>
+         <compatibility>^11.0</compatibility>
+         <download_url>https://github.com/JamesM-echo-9/OneClick/releases/download/v1.2.2/oneclick-1.2.2.tar.gz</download_url>
+      </version>
+   </versions>
+   <langs>
+      <lang>en_GB</lang>
+      <lang>fr_FR</lang>
+   </langs>
+   <license>GPL v3+</license>
+   <tags>
+      <en>
+         <tag>helpdesk</tag>
+         <tag>ticket</tag>
+         <tag>change</tag>
+         <tag>template</tag>
+         <tag>oneclick</tag>
+      </en>
+      <fr>
+         <tag>assistance</tag>
+         <tag>ticket</tag>
+         <tag>changement</tag>
+         <tag>modèle</tag>
+         <tag>oneclick</tag>
+      </fr>
+   </tags>
+</root>

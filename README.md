@@ -15,15 +15,25 @@ The OneClick plugin enables rapid ticket creation through pre-defined templates.
 - **GLPI-native UI**: Operator and admin screens follow the active GLPI theme
 
 ## Requirements
-- GLPI >= 11.0.0
-- PHP >= 8.1
+- GLPI >= 11.0.0 (`^11.0` marketplace constraint)
+- PHP >= 8.2
 - MySQL/MariaDB
 
 ## Installation
 
-The plugin folder on the server must be named **`oneclick`** (lowercase, matching the plugin key in `manifest.xml`). The `cp -r` example below is about **where to put files**, not GLPI profile permissions.
+The plugin folder on the server must be named **`oneclick`** (lowercase, matching the plugin key). Prefer a **GitHub Release** `.tar.gz` or the **GLPI Marketplace** once listed. Full steps: [INSTALL.md](INSTALL.md).
 
-### Option A: Git clone (developers)
+**Marketplace descriptor (public):**  
+https://raw.githubusercontent.com/JamesM-echo-9/OneClick/main/oneclick.xml
+
+### Option A: Release archive (production)
+
+1. Download `oneclick-X.Y.Z.tar.gz` from [Releases](https://github.com/JamesM-echo-9/OneClick/releases)
+2. Extract under `glpi/plugins/` so you get `plugins/oneclick/setup.php`
+3. **Setup → Plugins → Install → Activate**
+4. Log out and back in
+
+### Option B: Git clone (developers)
 
 ```bash
 cd /var/www/html/glpi/plugins
@@ -33,16 +43,16 @@ chown -R www-data:www-data oneclick
 
 Use the final directory name **`oneclick`**, not `OneClick`. On Linux, a folder named `OneClick` can prevent menus and URLs from working correctly.
 
-### Option B: Copy from a checkout
+### Option C: Copy from a checkout
 
 ```bash
 cp -r /path/to/OneClick /var/www/html/glpi/plugins/oneclick
 chown -R www-data:www-data /var/www/html/glpi/plugins/oneclick
 ```
 
-### Option C: No shell access (Super-Admin only)
+### Option D: No shell access (Super-Admin only)
 
-1. Download the repository as a **ZIP** from GitHub.
+1. Download the Release archive or repository ZIP from GitHub.
 2. Extract so **`setup.php` is at the root of the folder** you upload (not inside a nested `OneClick/OneClick/`).
 3. In GLPI: **Setup → Plugins** — install/activate using your usual method (upload archive if enabled, or ask an administrator to place the folder as `plugins/oneclick/`).
 
@@ -314,6 +324,9 @@ When reporting issues, include:
 - Expected vs actual behavior
 
 ## Version History
+
+### v1.2.2
+- Marketplace `oneclick.xml`; fixed release packaging as `oneclick/`
 
 ### v1.2.1
 - Migration-centric install schema; PSR-12 phpcs + CI

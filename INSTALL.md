@@ -1,98 +1,110 @@
-# OneClick Plugin v1.1.5 - Installation Instructions
+# OneClick — Installation
+
+**Plugin key / directory:** `oneclick` (lowercase only)  
+**Current version:** see `setup.php` / [CHANGELOG.md](CHANGELOG.md)  
+**License:** GPLv3+  
+**GLPI:** `^11.0` (11.x)
 
 ## Repository layout
 
-**The repository root is the GLPI plugin folder.** After cloning, the directory under `plugins/` must be named **`oneclick`** (lowercase):
+The **repository root is the plugin**. After install you must have:
+
+```text
+…/glpi/plugins/oneclick/setup.php
+…/glpi/plugins/oneclick/hook.php
+…/glpi/plugins/oneclick/templates/
+```
+
+Not `plugins/OneClick/` and not a nested `OneClick/OneClick/`.
+
+---
+
+## Option A — GitHub Release archive (recommended for production)
+
+1. Download `oneclick-X.Y.Z.tar.gz` from [GitHub Releases](https://github.com/JamesM-echo-9/OneClick/releases).
+2. Extract into GLPI `plugins/`:
+
+   ```bash
+   cd /var/www/html/glpi/plugins
+   tar -xzf /path/to/oneclick-X.Y.Z.tar.gz
+   # creates ./oneclick/setup.php
+   chown -R www-data:www-data oneclick
+   ```
+
+3. In GLPI: **Setup → Plugins** → **Install** → **Activate** OneClick.
+4. Log out and back in once so menus refresh.
+
+## Option B — GLPI Marketplace (when listed)
+
+1. **Setup → Plugins → Marketplace**
+2. Discover **OneClick**, install the version compatible with your GLPI 11.x
+3. Activate, then log out/in
+
+Public marketplace descriptor (for catalog submission / marketplace fetch):
+
+`https://raw.githubusercontent.com/JamesM-echo-9/OneClick/main/oneclick.xml`
+
+## Option C — Git clone (developers)
 
 ```bash
 cd /var/www/html/glpi/plugins
 git clone https://github.com/JamesM-echo-9/OneClick.git oneclick
-```
-
-If you already cloned into `plugins/OneClick/`, rename it:
-
-```bash
-mv OneClick oneclick
-```
-
-`setup.php` must sit directly under `plugins/oneclick/`, not under `plugins/OneClick/OneClick/`.
-
-## Quick Install
-
-### Method 1: GLPI Web Interface (Recommended)
-1. Download `glpi-oneclick-1.0.0.tar.gz`
-2. Log in to GLPI as Super-Admin
-3. Go to **Setup > Plugins**
-4. Click **"Install plugin from file"** (or upload button)
-5. Select the `glpi-oneclick-1.0.0.tar.gz` file
-6. Click **Install**
-7. Click **Activate**
-
-### Method 2: Manual Installation
-```bash
-# Extract to plugins directory
-cd /var/www/html/glpi/plugins
-tar -xzf /path/to/glpi-oneclick-1.0.0.tar.gz
-
-# Set permissions
 chown -R www-data:www-data oneclick
-chmod -R 755 oneclick
-
-# Activate via GLPI UI
-# Setup > Plugins > OneClick > Install > Activate
 ```
 
-## Post-Installation
+Then **Setup → Plugins → Install → Activate** (or **Update** after a pull).
 
-### 1. Configure Profile Rights
-```
-Administration > Profiles > [Select Profile]
-```
-- **Administrators**: Enable "Admin" and "Operator"
-- **Operators**: Enable "Operator" only
+## Option D — ZIP without shell
 
-### 2. Verify Installation
-- **Admins** should see: **Administration > OneClick Admin**
-- **Operators** should see: **Assistance > OneClick Dashboard**
+1. Download the repo ZIP or a Release `.tar.gz` / `.zip`
+2. Extract so **`setup.php` is at the root of the folder** you place under `plugins/`
+3. Rename the folder to **`oneclick`**
+4. Install/activate in **Setup → Plugins**
 
-### 3. Create First Template
-1. Go to **Administration > OneClick Admin**
-2. Click **"Add Template"**
-3. Fill in required fields
-4. Assign to a group
-5. Test from dashboard
+---
 
-## Package Contents
+## After install / update
 
-```
-oneclick/
-├── README.md              # Complete documentation
-├── ADMIN_GUIDE.md         # Administrator guide
-├── OPERATOR_GUIDE.md      # Operator guide
-├── INSTALL.md             # This file
-├── setup.php              # Plugin configuration
-├── hook.php               # Installation hooks
-├── inc/                   # PHP classes
-│   ├── template.class.php
-│   ├── dashboard.class.php
-│   ├── profile.class.php
-│   └── templategroup.class.php
-└── front/                 # Frontend pages
-    ├── pluginoneclicktemplate.php
-    ├── pluginoneclicktemplate.form.php
-    ├── dashboard.php
-    └── create.php
-```
+- **Super-Admin** receives Operator + Admin OneClick rights automatically (install/update hook).
+- Other profiles: **Administration → Profiles → [profile] → OneClick** tab.
+- Menus:
+  - Operators: **Assistance → OneClick Dashboard**
+  - Admins: **Administration → OneClick Admin**
+- After **Update**, log out/in once.
 
 ## Requirements
-- GLPI >= 11.0.0
-- PHP >= 8.1
+
+- GLPI >= 11.0.0 (`^11.0` in marketplace XML)
+- PHP >= 8.2
 - MySQL/MariaDB
 
-## Support
-- Review README.md for complete documentation
-- Check ADMIN_GUIDE.md for setup details
-- Share OPERATOR_GUIDE.md with users
+## Package contents (release tarball)
 
-## Version
-OneClick v1.1.5 for GLPI 11.0.0+
+```text
+oneclick/
+├── setup.php
+├── hook.php
+├── oneclick.xml          # Marketplace descriptor (also on main branch URL)
+├── manifest.xml
+├── templates/            # Twig UI
+├── js/
+├── front/
+├── inc/
+├── locales/              # if present
+├── LICENSE
+├── README.md
+├── INSTALL.md
+└── …
+```
+
+Dev-only paths (`compliance/`, `.github/`, `vendor/`, `tools/`) are **excluded** from the release archive.
+
+## Uninstall
+
+See [docs/UNINSTALL_CHECKLIST.md](docs/UNINSTALL_CHECKLIST.md).
+
+## Support
+
+- [README.md](README.md)
+- [COMPLIANCE.md](COMPLIANCE.md)
+- Issues: https://github.com/JamesM-echo-9/OneClick/issues
