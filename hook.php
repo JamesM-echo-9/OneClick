@@ -106,6 +106,77 @@ function plugin_oneclick_install() {
 
    $migration->executeMigration();
 
+   plugin_oneclick_grant_super_admin_rights();
+
+   return true;
+}
+
+/**
+ * Grant Operator + Admin OneClick rights to the Super-Admin profile when missing.
+ * Ensures menus appear after install/update without manual profile setup.
+ */
+function plugin_oneclick_grant_super_admin_rights(): void {
+   global $DB;
+
+   if (!$DB->tableExists('glpi_plugin_oneclick_profiles')) {
+      return;
+   }
+
+   $full_rights = 3; // Operator (1) + Admin (2)
+
+   $profile_ids = [];
+   foreach ($DB->request([
+      'SELECT' => ['id'],
+      'FROM'   => 'glpi_profiles',
+      'WHERE'  => ['name' => 'Super-Admin'],
+   ]) as $row) {
+      $profile_ids[] = (int) $row['id'];
+   }
+
+   // Default GLPI super-admin profile id (name may differ when localised).
+   if ($profile_ids === []) {
+      $profile_ids[] = 4;
+   }
+
+   foreach (array_unique($profile_ids) as $profile_id) {
+      if ($profile_id <= 0) {
+         continue;
+      }
+
+      $existing = $DB->request([
+         'FROM'  => 'glpi_plugin_oneclick_profiles',
+         'WHERE' => ['profiles_id' => $profile_id],
+         'LIMIT' => 1,
+      ]);
+
+      if (count($existing)) {
+         $row = $existing->current();
+         if ((int) $row['rights'] === 0) {
+            $DB->update(
+               'glpi_plugin_oneclick_profiles',
+               ['rights' => $full_rights],
+               ['id' => (int) $row['id']]
+            );
+         }
+         continue;
+      }
+
+      $DB->insert('glpi_plugin_oneclick_profiles', [
+         'profiles_id' => $profile_id,
+         'rights'      => $full_rights,
+      ]);
+   }
+}
+
+/**
+ * Run on plugin version change (Setup > Plugins > Update).
+ *
+ * @param string $current_version Previously installed version
+ * @return boolean
+ */
+function plugin_oneclick_update($current_version) {
+   plugin_oneclick_install();
+   plugin_oneclick_grant_super_admin_rights();
    return true;
 }
 

@@ -2,7 +2,7 @@
 
 **Compliance Context:** Plugin for GLPI 11+  
 **Host:** GLPI (https://glpi-project.org)  
-**Plugin version:** 1.1.0  
+**Plugin version:** 1.1.1  
 **Saved:** 2026-07-30  
 
 Tag meanings follow [compliance/compliance-guidance.md](compliance/compliance-guidance.md):

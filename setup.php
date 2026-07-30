@@ -29,7 +29,7 @@
  * -------------------------------------------------------------------------
  */
 
-define('PLUGIN_ONECLICK_VERSION', '1.1.0');
+define('PLUGIN_ONECLICK_VERSION', '1.1.1');
 
 /**
  * Init the hooks of the OneClick plugin

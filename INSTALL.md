@@ -2,13 +2,20 @@
 
 ## Repository layout
 
-**The repository root is the GLPI plugin folder.** After cloning, copy or symlink this directory to your GLPI `plugins/` path as **`oneclick`** (lowercase, matching the plugin key in `manifest.xml`):
+**The repository root is the GLPI plugin folder.** After cloning, the directory under `plugins/` must be named **`oneclick`** (lowercase):
 
 ```bash
-cp -r /path/to/OneClick /var/www/html/glpi/plugins/oneclick
+cd /var/www/html/glpi/plugins
+git clone https://github.com/JamesM-echo-9/OneClick.git oneclick
 ```
 
-Do not nest an extra `OneClick/` folder inside `plugins/` — `setup.php` must sit directly under `plugins/oneclick/`.
+If you already cloned into `plugins/OneClick/`, rename it:
+
+```bash
+mv OneClick oneclick
+```
+
+`setup.php` must sit directly under `plugins/oneclick/`, not under `plugins/OneClick/OneClick/`.
 
 ## Quick Install
 

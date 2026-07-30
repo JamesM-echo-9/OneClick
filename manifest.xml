@@ -2,7 +2,7 @@
 <plugin>
    <key>oneclick</key>
    <name>OneClick</name>
-   <version>1.1.0</version>
+   <version>1.1.1</version>
    <description>OneClick Ticket Creation Plugin for GLPI</description>
    <authors>
       <author>Echo-9</author>

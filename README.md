@@ -21,30 +21,50 @@ The OneClick plugin enables rapid ticket creation through pre-defined templates.
 
 ## Installation
 
-### 1. Install the Plugin
-```bash
-# Copy plugin to GLPI plugins directory
-cp -r oneclick /var/www/html/glpi/plugins/
+The plugin folder on the server must be named **`oneclick`** (lowercase, matching the plugin key in `manifest.xml`). The `cp -r` example below is about **where to put files**, not GLPI profile permissions.
 
-# Set proper permissions
+### Option A: Git clone (developers)
+
+```bash
+cd /var/www/html/glpi/plugins
+git clone https://github.com/JamesM-echo-9/OneClick.git oneclick
+chown -R www-data:www-data oneclick
+```
+
+Use the final directory name **`oneclick`**, not `OneClick`. On Linux, a folder named `OneClick` can prevent menus and URLs from working correctly.
+
+### Option B: Copy from a checkout
+
+```bash
+cp -r /path/to/OneClick /var/www/html/glpi/plugins/oneclick
 chown -R www-data:www-data /var/www/html/glpi/plugins/oneclick
 ```
 
-### 2. Activate via GLPI Interface
+### Option C: No shell access (Super-Admin only)
+
+1. Download the repository as a **ZIP** from GitHub.
+2. Extract so **`setup.php` is at the root of the folder** you upload (not inside a nested `OneClick/OneClick/`).
+3. In GLPI: **Setup → Plugins** — install/activate using your usual method (upload archive if enabled, or ask an administrator to place the folder as `plugins/oneclick/`).
+
+### 1. Activate in GLPI
 1. Log in as **Super-Admin**
 2. Navigate to **Setup > Plugins**
 3. Find **OneClick** in the plugin list
-4. Click **Install**
+4. Click **Install** (if needed)
 5. Click **Activate**
+6. If you upgraded from an older copy, click **Update** when offered (runs migrations and Super-Admin rights)
 
-### 3. Configure Profile Rights
+**After install/update**, the **Super-Admin** profile receives **Operator + Admin** OneClick rights automatically so **Assistance → OneClick Dashboard** and **Administration → OneClick Admin** appear. Log out and back in once if menus do not show immediately.
+
+### 2. Configure other profiles (optional)
 1. Go to **Administration > Profiles**
-2. For each profile that needs access:
+2. Open a profile → **OneClick** tab
+3. For each profile that needs access:
    - **Super-Admin / Admin profiles**: Enable both **Admin** and **Operator** rights
    - **Operator / Technician profiles**: Enable **Operator** right only
-3. Click **Save**
+4. Click **Save**
 
-**Important**: Users must **log out and log back in** for rights to take effect.
+**Important**: Users must **log out and log back in** after profile rights change.
 
 ## Administrator Guide
 
@@ -176,10 +196,11 @@ Templates are automatically filtered by:
 **Problem**: OneClick menus don't appear after installation
 
 **Solution**:
-1. Check profile rights: **Administration > Profiles > [Your Profile]**
-2. Ensure **OneClick** section has appropriate rights enabled
-3. **Log out and log back in** to refresh session
-4. Clear browser cache (Ctrl+F5)
+1. Confirm the plugin directory is **`plugins/oneclick`** (lowercase), not `plugins/OneClick`.
+2. In **Setup → Plugins**, run **Update** on OneClick (v1.1.1+ grants Super-Admin rights automatically) or check **Administration → Profiles → Super-Admin → OneClick** tab.
+3. Ensure **Operator** and/or **Admin OneClick** are enabled for your profile.
+4. **Log out and log back in** to refresh session rights.
+5. Clear browser cache (Ctrl+F5) if needed.
 
 ### "No templates assigned to your groups"
 
