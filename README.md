@@ -3,25 +3,33 @@
 Compliance Context: Plugin for GLPI 11+ (GLPI Marketplace)
 
 ## Overview
-The OneClick plugin enables rapid ticket creation through pre-defined templates. Designed for helpdesk operators, it allows one-click ticket logging with prepopulated data, reducing the time needed to document common incidents.
+
+OneClick lets helpdesk operators create **Tickets** and **Changes** from pre-defined templates in one click. Templates are managed by admins, assigned to groups, and filtered by entity and active status—so operators only see what they are entitled to use.
 
 ## Features
-- **Template Management**: Create reusable ticket templates with predefined fields
-- **Simple/Complex Views**: Toggle between basic and advanced template configuration
-- **Preview Feature**: See how tickets will look before saving templates
-- **Multi-Entity Support**: Assign templates to specific entities or all entities
-- **Group-Based Access**: Control template visibility by group membership
-- **Role-Based Permissions**: Separate Admin and Operator rights
-- **GLPI-native UI**: Operator and admin screens follow the active GLPI theme
+
+- **Ticket and Change templates**: Reusable ITIL content with Simple/Complex configuration (Tickets) and Change-specific fields
+- **One-click create**: Operator dashboard creates a Ticket or Change from an entitled template
+- **Group-based access**: Templates are visible only to members of assigned groups
+- **Multi-entity support**: Entity + child-entity scoping; create paths enforce the same rules
+- **Active flag**: Inactive templates are hidden from operators
+- **Role-based permissions**: **Operator** (dashboard/create) and **Admin** (template CRUD)
+- **Automatic Super-Admin rights**: On **Install** and **Update**, the Super-Admin profile receives Operator + Admin rights so menus appear without manual profile setup
+- **Twig UI**: Dashboard, forms, and tabs render via GLPI `TemplateRenderer` (`templates/`)
+- **GLPI-native look**: Uses the active GLPI theme (no custom card/glass UI)
+- **Audit trail**: Template CRUD and one-click create events
+- **Marketplace packaging**: Public `oneclick.xml`, release tarball extracts to `plugins/oneclick/`
 
 ## Requirements
+
 - GLPI >= 11.0.0 (`^11.0` marketplace constraint)
 - PHP >= 8.2
 - MySQL/MariaDB
+- Plugin directory named **`oneclick`** (lowercase)
 
 ## Installation
 
-The plugin folder on the server must be named **`oneclick`** (lowercase, matching the plugin key). Prefer a **GitHub Release** `.tar.gz` or the **GLPI Marketplace** once listed. Full steps: [INSTALL.md](INSTALL.md).
+Prefer a **GitHub Release** `.tar.gz` or the **GLPI Marketplace** once listed. Full steps: [INSTALL.md](INSTALL.md). Uninstall checks: [docs/UNINSTALL_CHECKLIST.md](docs/UNINSTALL_CHECKLIST.md).
 
 **Marketplace descriptor (public):**  
 https://raw.githubusercontent.com/JamesM-echo-9/OneClick/main/oneclick.xml
@@ -31,7 +39,7 @@ https://raw.githubusercontent.com/JamesM-echo-9/OneClick/main/oneclick.xml
 1. Download `oneclick-X.Y.Z.tar.gz` from [Releases](https://github.com/JamesM-echo-9/OneClick/releases)
 2. Extract under `glpi/plugins/` so you get `plugins/oneclick/setup.php`
 3. **Setup → Plugins → Install → Activate**
-4. Log out and back in
+4. **Log out and back in** once
 
 ### Option B: Git clone (developers)
 
@@ -41,7 +49,7 @@ git clone https://github.com/JamesM-echo-9/OneClick.git oneclick
 chown -R www-data:www-data oneclick
 ```
 
-Use the final directory name **`oneclick`**, not `OneClick`. On Linux, a folder named `OneClick` can prevent menus and URLs from working correctly.
+Use **`oneclick`**, not `OneClick`. A mixed-case folder name can break menus and URLs on Linux.
 
 ### Option C: Copy from a checkout
 
@@ -50,216 +58,151 @@ cp -r /path/to/OneClick /var/www/html/glpi/plugins/oneclick
 chown -R www-data:www-data /var/www/html/glpi/plugins/oneclick
 ```
 
-### Option D: No shell access (Super-Admin only)
+### Option D: No shell access
 
-1. Download the Release archive or repository ZIP from GitHub.
-2. Extract so **`setup.php` is at the root of the folder** you upload (not inside a nested `OneClick/OneClick/`).
-3. In GLPI: **Setup → Plugins** — install/activate using your usual method (upload archive if enabled, or ask an administrator to place the folder as `plugins/oneclick/`).
+1. Download the Release archive or repository ZIP.
+2. Extract so **`setup.php` is at the root** of the folder under `plugins/` (not nested `OneClick/OneClick/`).
+3. Rename the folder to **`oneclick`**, then Install/Activate in **Setup → Plugins**.
 
-### 1. Activate in GLPI
+### Activate in GLPI
+
 1. Log in as **Super-Admin**
-2. Navigate to **Setup > Plugins**
-3. Find **OneClick** in the plugin list
-4. Click **Install** (if needed)
-5. Click **Activate**
-6. If you upgraded from an older copy, click **Update** when offered (runs migrations and Super-Admin rights)
+2. **Setup → Plugins** → find **OneClick**
+3. **Install** (if needed) → **Activate**
+4. After an upgrade, click **Update** when offered (runs migrations and re-applies Super-Admin rights)
 
-**After install/update**, the **Super-Admin** profile receives **Operator + Admin** OneClick rights automatically so **Assistance → OneClick Dashboard** and **Administration → OneClick Admin** appear. Log out and back in once if menus do not show immediately.
+### Profile rights (what happens automatically)
 
-### 2. Configure other profiles (optional)
-1. Go to **Administration > Profiles**
-2. Open a profile → **OneClick** tab
-3. For each profile that needs access:
-   - **Super-Admin / Admin profiles**: Enable both **Admin** and **Operator** rights
-   - **Operator / Technician profiles**: Enable **Operator** right only
-4. Click **Save**
+**On Install and Update**, OneClick grants the **Super-Admin** profile both:
 
-**Important**: Users must **log out and log back in** after profile rights change.
+- **Access OneClick (Operator)** — Assistance → OneClick Dashboard  
+- **Admin OneClick** — Administration → OneClick Admin  
+
+You should see those menus after a refresh of the session (**log out / log in** once). You do **not** need to configure Super-Admin manually for a first install.
+
+### Other profiles (manual)
+
+1. **Administration → Profiles → [profile] → OneClick** tab  
+2. Enable rights as needed:
+   - Admins / managers: **Admin** + **Operator**
+   - Technicians / operators: **Operator** only  
+3. **Save**, then have users **log out and back in**
 
 ## Administrator Guide
 
 ### Accessing OneClick Admin
-- Navigate to **Administration > OneClick Admin**
-- This menu is only visible to users with **Admin** rights
 
-### Creating Templates
+- **Administration → OneClick Admin** (requires **Admin** right)
+- Manage Ticket templates here; Change templates use the same admin area / related forms
 
-#### Step 1: Basic Information
-1. Click **"Add Template"**
-2. Toggle between **Simple View** and **Complex View** as needed
-3. Fill in required fields (marked with *):
-   - **Template Name**: Descriptive name (e.g., "Password Reset Request")
-   - **Entity**: Select target entity or "Root entity" for all
-   - **Child entities**: Enable if template should apply to sub-entities
-   - **Category**: Select ITIL category (optional but recommended)
-   - **Priority**: Set default priority (1-6)
-   - **Ticket Title**: The title that will appear on created tickets
-   - **Description**: Ticket content (supports rich text)
+### Creating a Ticket template
 
-#### Step 2: Simple View Fields
-- **Entity**: Where tickets will be created
-- **Category**: ITIL category for classification
-- **Priority**: Default ticket priority
-- **Description**: Rich text ticket content
-- **Assigned to**: Optional default assignee
+1. Click **Add Template**
+2. Toggle **Simple View** / **Complex View** as needed
+3. Required / common fields:
+   - **Template Name**, **Entity**, **Child entities**, **Active**
+   - **Category**, **Priority**, **Ticket Title**, **Description**
+4. Complex view adds urgency, impact, type, status, assigned group, location, etc.
+5. Use **Preview Ticket**, then **Save**
+6. Open the **Groups** tab and assign one or more groups that may use the template
 
-#### Step 3: Complex View Additional Fields
-Switch to **Complex View** for advanced options:
-- **Urgency**: Ticket urgency level (1-5)
-- **Impact**: Business impact level (1-5)
-- **Type**: Incident or Request
-- **Status**: Initial ticket status
-- **Assigned Group**: Default group assignment
-- **Location**: Physical location
+### Creating a Change template
 
-#### Step 4: Preview and Save
-1. Click **"Preview Ticket"** to see how the ticket will look
-2. Review all fields in the preview modal
-3. Click **"Save"** to create the template
+Same pattern as Ticket templates, with Change-specific content (impact analysis, control list, deployment/backup plans, checklist, Change status defaults, etc.). Assign groups on the Change template **Groups** tab.
 
-### Assigning Templates to Groups
+### Assigning templates to groups
 
-#### Method 1: From Template Form
-1. Open an existing template
-2. Click the **"Groups"** tab
-3. Select group(s) from the dropdown
-4. Click **"Add"**
+**From the template**
 
-#### Method 2: From Group Form
-1. Go to **Administration > Groups**
-2. Open a group
-3. Click the **"OneClick Templates"** tab
-4. View templates assigned to this group
+1. Open the template → **Groups** tab  
+2. Select a group → **Add**
 
-### Managing Templates
+**From the group**
 
-#### Editing Templates
-1. Go to **Administration > OneClick Admin**
-2. Click on a template name
-3. Modify fields as needed
-4. Click **"Save"**
+1. **Administration → Groups** → open a group  
+2. **OneClick Templates** / Change templates tabs list assignments
 
-#### Deleting Templates
-1. Select template(s) using checkboxes
-2. Click **"Actions"** dropdown
-3. Select **"Put in trashbin"**
-4. Confirm deletion
+### Managing templates
 
-### Entity Configuration
+- Edit: open from the admin list, change fields, **Save**
+- Soft-delete: select rows → **Actions** → **Put in trashbin**
+- **Active**: turn off to hide from the operator dashboard without deleting
+- **Audit** tab (on Ticket templates, Admin right): recent create/update/delete and one-click events
 
-#### Single Entity Templates
-- Set **Entity** to specific entity
-- Leave **Child entities** unchecked
-- Template only visible to users in that entity
+### Entity behaviour
 
-#### Multi-Entity Templates
-- Set **Entity** to "Root entity"
-- Check **Child entities**
-- Template visible across all entities
-
-#### Entity Filtering
-Templates are automatically filtered by:
-- User's active entity
-- User's group membership
-- Template's entity assignment
+Templates are filtered by the user’s active entity (and recursion settings) **and** group membership. Create endpoints enforce the same checks server-side.
 
 ## Operator Guide
 
-### Accessing the Dashboard
-- Navigate to **Assistance > OneClick Dashboard**
-- This menu is visible to users with **Operator** rights
+### Dashboard
 
-### Creating Tickets from Templates
+- **Assistance → OneClick Dashboard** (requires **Operator** or **Admin**)
+- Two tables (GLPI-native theme):
+  - **Available Ticket Templates** → **Create Ticket**
+  - **Available Change Templates** → **Create Change**
 
-#### Step 1: View Available Templates
-- The dashboard lists templates assigned to your groups (standard GLPI table)
-- Each row shows:
-  - Template name
-  - **Create Ticket** action
+### Creating from a template
 
-#### Step 2: Create Ticket
-1. Click **"Create Ticket"** on the desired template row
-2. Ticket is created instantly with prepopulated data
-3. You're redirected to the new ticket
+1. Click **Create Ticket** or **Create Change** on a row  
+2. The item is created with the template content  
+3. You are redirected to the new Ticket or Change  
 
-#### Step 3: Review Created Ticket
-- Verify ticket details are correct
-- Add any additional information if needed
-- Ticket is created in **CLOSED** status by default (for quick logging)
+You only see a template if you are in an assigned group, the template is **active**, your entity matches, and your profile has Operator (or Admin) rights.
 
-### Understanding Template Visibility
+**If the list is empty**
 
-**You will only see templates if:**
-- ✅ You belong to a group assigned to the template
-- ✅ You have Operator rights in your profile
-- ✅ The template's entity matches your active entity
-
-**If you don't see any templates:**
-- Check with your administrator about group assignments
-- Verify you're in the correct entity
-- Ensure your profile has Operator rights
+- Confirm group membership and group ↔ template links  
+- Confirm entity and that the template is **Active**  
+- Confirm Operator rights (Super-Admin should already have them after install/update)
 
 ## Troubleshooting
 
-### Menu Not Visible
+### Menus missing after install
 
-**Problem**: OneClick menus don't appear after installation
+1. Confirm directory is **`plugins/oneclick`** (lowercase).  
+2. **Setup → Plugins → Update** OneClick (re-runs install migration and **grants Super-Admin Operator + Admin**).  
+3. **Log out and log in** again.  
+4. If still missing, check **Administration → Profiles → Super-Admin → OneClick** (both rights should be Yes).  
+5. Hard-refresh the browser if needed (Ctrl+F5).
 
-**Solution**:
-1. Confirm the plugin directory is **`plugins/oneclick`** (lowercase), not `plugins/OneClick`.
-2. In **Setup → Plugins**, run **Update** on OneClick (v1.1.1+ grants Super-Admin rights automatically) or check **Administration → Profiles → Super-Admin → OneClick** tab.
-3. Ensure **Operator** and/or **Admin OneClick** are enabled for your profile.
-4. **Log out and log back in** to refresh session rights.
-5. Clear browser cache (Ctrl+F5) if needed.
+### “No templates assigned to your groups” / “You do not belong to any group”
 
-### "No templates assigned to your groups"
+1. User must be in at least one GLPI group.  
+2. That group must be linked on the template **Groups** tab.  
+3. Template must be **Active** and entity-visible.
 
-**Problem**: Dashboard shows this message
+### Cannot save template / create Ticket or Change
 
-**Solution**:
-1. Verify you belong to a group: **Administration > Users > [Your User] > Groups tab**
-2. Check group has templates assigned: **Administration > Groups > [Your Group] > OneClick Templates tab**
-3. Ensure template entity matches your active entity
+1. Fill required fields (`*`).  
+2. Ensure ITIL category / entity dropdowns are valid.  
+3. Confirm Ticket or Change **CREATE** rights in GLPI core for the user.  
+4. Check `files/_log/php-errors.log`.
 
-### Template Creation Errors
+### Preview issues
 
-**Problem**: Cannot save template
+1. Hard-refresh; check browser console (F12).  
+2. Preview scripts load from `js/ticket_form.js` / `js/change_form.js`.
 
-**Solution**:
-1. Verify all required fields (marked with *) are filled
-2. Check entity selection is valid
-3. Ensure category exists (create via **Setup > Dropdowns > ITIL Categories**)
-4. Review PHP error logs: `/var/www/html/glpi/files/_log/php-errors.log`
+### Plugin conflicts
 
-### Preview Not Working
+OneClick includes compatibility shims for common cases (e.g. Escalade / Behaviors class alias). Disable recent plugins and check PHP logs if something breaks after another install.
 
-**Problem**: Preview button shows error
+## Database schema
 
-**Solution**:
-1. Refresh the page (Ctrl+F5)
-2. Check browser console for JavaScript errors (F12 > Console)
-3. Ensure all dropdown fields have valid selections
-4. Try filling in all required fields before previewing
+| Table | Purpose |
+|-------|---------|
+| `glpi_plugin_oneclick_templates` | Ticket templates |
+| `glpi_plugin_oneclick_templates_groups` | Ticket template ↔ group |
+| `glpi_plugin_oneclick_changetemplates` | Change templates |
+| `glpi_plugin_oneclick_changetemplategroups` | Change template ↔ group |
+| `glpi_plugin_oneclick_profiles` | Operator/Admin rights per GLPI profile |
+| `glpi_plugin_oneclick_audits` | Audit events |
 
-### Plugin Conflicts
+Install/update uses GLPI `Migration` (`addField` / `addKey`) after a minimal table bootstrap. Uninstall drops all of the tables above.
 
-**Problem**: Errors after installing other plugins
+Ticket template `content` is JSON, for example:
 
-**Solution**:
-1. Check `/var/www/html/glpi/files/_log/php-errors.log` for details
-2. Disable recently installed plugins one by one
-3. The OneClick plugin includes compatibility fixes for common plugins (Escalade, Behaviors)
-
-## Database Schema
-
-### Tables Created
-- `glpi_plugin_oneclick_templates`: Template definitions
-- `glpi_plugin_oneclick_templates_groups`: Template-Group relationships
-- `glpi_plugin_oneclick_profiles`: Profile rights configuration
-- `glpi_plugin_oneclick_audits`: Template change and one-click create events (user, action, template id, ticket id)
-
-### Template Content Structure
-Templates store ticket data as JSON:
 ```json
 {
   "name": "Ticket title",
@@ -276,25 +219,13 @@ Templates store ticket data as JSON:
 }
 ```
 
-## Best Practices
+## Best practices
 
-### Template Design
-- ✅ Use clear, descriptive template names
-- ✅ Include comprehensive descriptions
-- ✅ Set appropriate default priorities
-- ✅ Assign to specific groups for better organization
-- ✅ Use categories for proper ticket classification
-
-### Group Organization
-- ✅ Create groups based on team structure
-- ✅ Assign templates relevant to each team's work
-- ✅ Review group assignments regularly
-- ✅ Remove unused templates to reduce clutter
-
-### Entity Management
-- ✅ Use entity-specific templates for localized needs
-- ✅ Use "All entities" for organization-wide templates
-- ✅ Test templates in target entities before deployment
+- Clear template names; keep descriptions accurate  
+- Prefer group-scoped templates over “everyone”  
+- Use **Active** to retire templates without deleting history  
+- Test in the target entity before wide rollout  
+- Grant Operator only to roles that should create; Admin for template authors  
 
 ## Development
 
@@ -303,55 +234,39 @@ Templates store ticket data as JSON:
 composer test
 # or: php tests/run_authz_tests.php
 
-# PSR-12 lint (CI uses Composer; locally you can also use tools/phpcs.phar)
+# PSR-12 lint
 composer phpcs
+# local fallback: php tools/phpcs.phar
 ```
+
+CI (`.github/workflows/ci.yml`) runs phpcs + authz tests on push/PR. Releases (`.github/workflows/release.yml`) build `oneclick-X.Y.Z.tar.gz` with top-level folder `oneclick/`.
 
 ## Support
 
-### Getting Help
-- Review this documentation
-- Check GLPI error logs
-- Verify configuration settings
-- Test with minimal setup (one template, one group)
+When reporting issues, include GLPI version, plugin version, PHP error logs, and steps to reproduce.
 
-### Reporting Issues
-When reporting issues, include:
-- GLPI version
-- Plugin version
-- PHP error logs
-- Steps to reproduce
-- Expected vs actual behavior
+- Issues: https://github.com/JamesM-echo-9/OneClick/issues  
+- [COMPLIANCE.md](COMPLIANCE.md) · [CHANGELOG.md](CHANGELOG.md) · [Stage2.md](Stage2.md)
 
-## Version History
+## Version history (summary)
 
-### v1.2.2
-- Marketplace `oneclick.xml`; fixed release packaging as `oneclick/`
+| Version | Highlights |
+|---------|------------|
+| **1.2.2** | Marketplace `oneclick.xml`; release packages as `oneclick/` |
+| **1.2.1** | Migration-centric schema; PSR-12 phpcs + CI |
+| **1.2.0** | Twig UI for dashboard, forms, tabs |
+| **1.1.2** | Change-path authz parity; Change tables on install; marketplace matrix |
+| **1.1.1** | **Auto Super-Admin Operator + Admin rights** on install/update; lowercase `oneclick` docs |
+| **1.1.0** | Stage 1 authz, `is_active`, theme-native UI, audit, tests |
+| **1.0.0** | Initial Ticket templates, groups, preview |
 
-### v1.2.1
-- Migration-centric install schema; PSR-12 phpcs + CI
-
-### v1.2.0
-- Twig UI migration for marketplace readiness
-
-### v1.1.0
-- Stage 1 hardening: authorisation on create/dashboard/admin, entity + group checks
-- `is_active` column in install/migration (no runtime ALTER)
-- Operator UI reverted to standard GLPI table/theme; safer ticket preview
-- Compliance context declaration and matrix
-- Audit trail + authz CLI tests + theme/a11y checklist
-
-### v1.0.0
-- Initial release
-- Template management with Simple/Complex views
-- Preview feature
-- Multi-entity support
-- Group-based access control
-- Escalade/Behaviors plugin compatibility
+See [CHANGELOG.md](CHANGELOG.md) for full detail.
 
 ## License
+
 **GPLv3+** — confirmed for GLPI Marketplace distribution (2026-07-30). See [`LICENSE`](LICENSE).
 
 ## Credits
-Developed for GLPI v11.0.4  
-See also [COMPLIANCE.md](COMPLIANCE.md), [CHANGELOG.md](CHANGELOG.md), and [Stage2.md](Stage2.md) (marketplace readiness).
+
+Echo-9 — https://www.echo-9.org  
+Built for GLPI 11.x.
