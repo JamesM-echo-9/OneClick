@@ -1,5 +1,15 @@
 # OneClick Plugin v1.1.5 - Installation Instructions
 
+## Repository layout
+
+**The repository root is the GLPI plugin folder.** After cloning, copy or symlink this directory to your GLPI `plugins/` path as **`oneclick`** (lowercase, matching the plugin key in `manifest.xml`):
+
+```bash
+cp -r /path/to/OneClick /var/www/html/glpi/plugins/oneclick
+```
+
+Do not nest an extra `OneClick/` folder inside `plugins/` — `setup.php` must sit directly under `plugins/oneclick/`.
+
 ## Quick Install
 
 ### Method 1: GLPI Web Interface (Recommended)

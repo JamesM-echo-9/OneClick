@@ -303,4 +303,4 @@ GPLv3+
 
 ## Credits
 Developed for GLPI v11.0.4
-See also [COMPLIANCE.md](../COMPLIANCE.md) and [CHANGELOG.md](../CHANGELOG.md).
+See also [COMPLIANCE.md](COMPLIANCE.md) and [CHANGELOG.md](CHANGELOG.md).

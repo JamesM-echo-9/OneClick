@@ -1,0 +1,143 @@
+OneClick Plugin for GLPI v11 – Project Scope and Technical Plan
+
+NOTE (2026-07-30): This document is historical. The shipped product name is **OneClick**
+(plugin directory / key `oneclick`), not QuickCalls. Table names are
+`glpi_plugin_oneclick_*`. See Stage1.md, README.md, and COMPLIANCE.md for
+current plans and compliance stance.
+
+1. Project Overview
+Objective:
+Develop a “OneClick” plugin for GLPI v11 that enables authorised users to create pre-configured tickets/incidents with one click, and allows admins to manage these templates. The plugin must enforce group-based permissions, with user and admin roles, and expose its features under the correct GLPI menu locations.
+
+2. Functional Requirements
+
+2.1 User Stories
+- As a OneClick User:
+  - I can see a list of available “OneClick” ticket templates under Assistance > OneClick.
+  - I can trigger the creation of a ticket/incident with a single click, using a template assigned to my group.
+  - I cannot access admin/template management features.
+
+- As a OneClicks Admin:
+  - I can access template management under Administration > OneClick Admin.
+  - I can create, edit, assign, and delete one-click ticket templates.
+  - I can assign templates to specific user groups.
+  - I can assign users to the “OneClick Admin” group.
+
+2.2 Permissions Model
+- User Group:
+  - Members can use OneClick templates assigned to their group.
+  - Access limited to Assistance > OneClick.
+
+- Admin Group:
+  - Members can manage templates and assign them to groups.
+  - Access to Administration > OneClick Admin.
+
+- Template Assignment:
+  - Each template can be assigned to one or more user groups.
+  - Only admins can assign templates to groups.
+
+3. Technical Approach
+
+3.1 Plugin Architecture
+- GLPI Plugin Skeleton:
+  - Follow the official GLPI v11 plugin development guide:
+    https://glpi-developer-documentation.readthedocs.io/en/master/plugins/index.html
+    https://glpi-developer-documentation.readthedocs.io/en/master/upgradeguides/glpi-11.0.html
+
+- Directory Structure:
+  - /plugins/oneclick/
+    - inc/ (PHP classes, hooks)
+    - front/ (UI entry points)
+    - scripts/ (background tasks, if needed)
+    - templates/ (Twig or PHP templates)
+    - setup.php, hook.php, manifest.xml, etc.
+
+- Database Schema:
+  - glpi_plugin_quickcalls_templates (id, name, description, config, created_by, etc.)
+  - glpi_plugin_quickcalls_templategroups (template_id, group_id)
+  - glpi_plugin_quickcalls_admins (user_id)
+  - Use GLPI’s native group and user tables for assignments.
+
+- Menu Integration:
+  - Register menu entries:
+    - Assistance > OneClick (for users)
+    - Administration > OneClick Admin (for admins)
+
+- Permissions:
+  - Define custom rights in manifest.xml and enforce in all controllers.
+  - Use GLPI’s group and user management for access control.
+
+3.2 Core Features
+- OneClick Ticket Creation:
+  - Display available templates to users based on group membership.
+  - On click, pre-fill and submit a ticket using the template’s configuration.
+
+- Template Management (Admin):
+  - CRUD interface for templates.
+  - Assign templates to groups.
+  - Assign/remove users to/from the admin group.
+
+- Audit & Logging:
+  - Log all template changes and ticket creations for traceability.
+
+4. Deployment Plan
+
+- Packaging:
+  - Package as a standard GLPI plugin (zip or directory).
+  - Include manifest and versioning for GLPI v11 compatibility.
+
+- Installation:
+  - Deploy to /plugins/quickcalls/ on the GLPI server.
+  - Activate via GLPI’s plugin management UI.
+  - Run database migrations on activation.
+
+- Upgrades:
+  - Provide migration scripts for schema changes.
+  - Follow GLPI’s upgrade guidelines for plugin compatibility.
+
+- Configuration:
+  - Initial setup wizard for admin group assignment.
+  - Documentation for assigning templates and users.
+
+5. Detailed Test Plan
+
+5.1 Unit Testing
+- Test all PHP classes and methods (template CRUD, permission checks, ticket creation logic).
+- Mock GLPI core functions where needed.
+
+5.2 Integration Testing
+- Verify menu entries appear only for correct user roles.
+- Test ticket creation for users in different groups.
+- Test template management for admins.
+- Test group assignment logic.
+
+5.3 Permission Testing
+- Ensure users cannot access admin features.
+- Ensure only assigned templates are visible to users.
+- Ensure only admins can assign templates to groups.
+
+5.4 UI/UX Testing
+- Validate usability of Assistance > OneClick and Administration > OneClick Admin.
+- Test error handling and feedback messages.
+
+5.5 Regression Testing
+- Test plugin alongside other common GLPI plugins.
+- Test after GLPI upgrades (especially minor/major version changes).
+
+5.6 Security Testing
+- Attempt privilege escalation (user to admin).
+- Test for SQL injection, XSS, CSRF in all forms and endpoints.
+
+5.7 Acceptance Testing
+- User acceptance tests with real helpdesk staff and admins.
+- Validate against original requirements and user stories.
+
+6. References
+- OneClick System Description Document
+- GLPI Plugin Development Docs:
+  https://glpi-developer-documentation.readthedocs.io/en/master/plugins/index.html
+  https://glpi-developer-documentation.readthedocs.io/en/master/upgradeguides/glpi-11.0.html
+
+7. Additional Notes
+- The plugin should not replicate authentication logic; it should rely on GLPI’s user/group management.
+- Ensure all code is PSR-12 compliant and follows GLPI’s coding standards.

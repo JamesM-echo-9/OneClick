@@ -25,6 +25,7 @@ build/
 # OS files
 Thumbs.db
 .DS_Store
+desktop.ini
 
 # GLPI specific (if any local config files)
 config_local.php
