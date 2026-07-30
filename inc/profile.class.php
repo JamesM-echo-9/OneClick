@@ -63,56 +63,42 @@ class PluginOneclickProfile extends CommonDBTM {
 
    static function showRightsForm(Profile $profile) {
       global $DB;
-      
+
       $ID = $profile->getID();
       $can_edit = Session::haveRight('profile', UPDATE);
-      
-      // Get current rights
+
       $rights = 0;
       $iterator = $DB->request([
-          'FROM' => 'glpi_plugin_oneclick_profiles',
-          'WHERE' => ['profiles_id' => $ID]
+         'FROM'  => 'glpi_plugin_oneclick_profiles',
+         'WHERE' => ['profiles_id' => $ID],
       ]);
-      
+
       $row_id = 0;
       if (count($iterator)) {
-          $data = $iterator->current();
-          $rights = $data['rights'];
-          $row_id = $data['id'];
+         $data = $iterator->current();
+         $rights = $data['rights'];
+         $row_id = $data['id'];
       }
-      
-      echo "<form action='" . Toolbox::getItemTypeFormURL(__CLASS__) . "' method='post'>";
-      echo "<div class='spaced'>";
-      echo "<table class='tab_cadre_fixe'>";
-      echo "<tr><th colspan='2'>" . __('OneClick Configuration', 'oneclick') . "</th></tr>";
-      
-      echo "<tr class='tab_bg_2'>";
-      echo "<td>" . __('Access OneClick (Operator)', 'oneclick') . "</td>";
-      echo "<td>";
-      Dropdown::showYesNo('right_operator', ($rights & PluginOneclickTemplate::RIGHT_OPERATOR));
-      echo "</td></tr>";
-      
-      echo "<tr class='tab_bg_2'>";
-      echo "<td>" . __('Admin OneClick', 'oneclick') . "</td>";
-      echo "<td>";
-      Dropdown::showYesNo('right_admin', ($rights & PluginOneclickTemplate::RIGHT_ADMIN) ? 1 : 0);
-      echo "</td></tr>";
-      
-      if ($can_edit) {
-          echo "<tr class='tab_bg_2'>";
-          echo "<td colspan='2' class='center'>";
-          echo Html::hidden('profiles_id', ['value' => $ID]);
-          if ($row_id > 0) {
-              echo Html::hidden('id', ['value' => $row_id]);
-              echo Html::submit(_sx('button', 'Save'), ['name' => 'update']);
-          } else {
-              echo Html::submit(_sx('button', 'Add'), ['name' => 'add']);
-          }
-          echo "</td></tr>";
-      }
-      
-      echo "</table></div>";
-      Html::closeForm();
+
+      PluginOneclickView::display('profile_rights.html.twig', [
+         'form_url'          => Toolbox::getItemTypeFormURL(__CLASS__),
+         'can_edit'          => $can_edit,
+         'profiles_id'       => $ID,
+         'row_id'            => (int) $row_id,
+         'csrf_token'        => Session::getNewCSRFToken(),
+         'operator_dropdown' => PluginOneclickView::capture(static function () use ($rights) {
+            Dropdown::showYesNo('right_operator', ($rights & PluginOneclickTemplate::RIGHT_OPERATOR));
+         }),
+         'admin_dropdown'    => PluginOneclickView::capture(static function () use ($rights) {
+            Dropdown::showYesNo('right_admin', ($rights & PluginOneclickTemplate::RIGHT_ADMIN) ? 1 : 0);
+         }),
+         'submit_update'     => PluginOneclickView::capture(static function () {
+            echo Html::submit(_sx('button', 'Save'), ['name' => 'update']);
+         }),
+         'submit_add'        => PluginOneclickView::capture(static function () {
+            echo Html::submit(_sx('button', 'Add'), ['name' => 'add']);
+         }),
+      ]);
    }
    
    function prepareInputForAdd($input) {

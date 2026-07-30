@@ -1,0 +1,31 @@
+<div class="spaced">
+   <table class="tab_cadre_fixe">
+      <caption class="visually-hidden">{{ caption }}</caption>
+      <tr>
+         <th scope="col">{{ __('Date') }}</th>
+         <th scope="col">{{ __('User') }}</th>
+         <th scope="col">{{ __('Action') }}</th>
+         <th scope="col">{{ __('Ticket') }}</th>
+      </tr>
+      {% if rows|length == 0 %}
+         <tr class="tab_bg_1">
+            <td colspan="4" class="center">{{ __('No audit entries', 'oneclick') }}</td>
+         </tr>
+      {% else %}
+         {% for row in rows %}
+            <tr class="tab_bg_1">
+               <td>{{ row.date_creation }}</td>
+               <td>{{ row.user_name|raw }}</td>
+               <td>{{ row.action_label }}</td>
+               <td>
+                  {% if row.item_url %}
+                     <a href="{{ row.item_url }}">{{ row.items_id }}</a>
+                  {% else %}
+                     -
+                  {% endif %}
+               </td>
+            </tr>
+         {% endfor %}
+      {% endif %}
+   </table>
+</div>

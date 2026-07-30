@@ -1,0 +1,41 @@
+{% if can_edit %}
+<div class="firstbloc">
+   <form name="form" method="post" action="{{ form_action }}">
+      <table class="tab_cadre_fixe">
+         <tr class="tab_bg_1">
+            <th colspan="2">{{ __('Assign a group or groups who can use this template', 'oneclick') }}</th>
+         </tr>
+         <tr class="tab_bg_2">
+            <td>{{ group_dropdown|raw }}</td>
+            <td>
+               <input type="submit" name="add" value="{{ add_label }}" class="btn btn-primary">
+               <input type="hidden" name="{{ template_id_field }}" value="{{ template_id }}">
+               <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token }}">
+            </td>
+         </tr>
+      </table>
+   </form>
+</div>
+{% endif %}
+
+<div class="spaced">
+   <table class="tab_cadre_fixe">
+      <tr>
+         <th colspan="{{ can_edit ? 2 : 1 }}">{{ __('Assigned groups') }}</th>
+      </tr>
+      {% if groups|length == 0 %}
+         <tr>
+            <td colspan="2" class="center">{{ __('No item found') }}</td>
+         </tr>
+      {% else %}
+         {% for group in groups %}
+            <tr class="tab_bg_1">
+               <td>{{ group.name }}</td>
+               {% if can_edit %}
+                  <td class="center" width="20">{{ group.delete_form|raw }}</td>
+               {% endif %}
+            </tr>
+         {% endfor %}
+      {% endif %}
+   </table>
+</div>

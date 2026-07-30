@@ -74,62 +74,52 @@ class PluginOneclickChangeTemplateGroup extends CommonDBRelation
 
       $canedit = $template->can($ID, UPDATE);
 
-      if ($canedit) {
-         echo "<div class='firstbloc'>";
-         echo "<form name='form' method='post' action='pluginoneclicktemplatechangegroup.form.php'>";
-         echo "<table class='tab_cadre_fixe'>";
-         echo "<tr class='tab_bg_1'><th colspan='2'>" . __('Assign a group or groups who can use this template', 'oneclick') . "</th></tr>";
-         echo "<tr class='tab_bg_2'><td>";
-         Group::dropdown(['name' => 'groups_id', 'entity' => $template->fields['entities_id']]);
-         echo "</td><td>";
-         echo "<input type='submit' name='add' value=\"" . _sx('button', 'Add') . "\" class='btn btn-primary'>";
-         echo "<input type='hidden' name='plugin_oneclick_changetemplates_id' value='$ID'>";
-         echo "</td></tr></table>";
-         Html::closeForm();
-         echo "</div>";
-      }
-
       $iterator = $DB->request([
          'SELECT' => [
             'tg.id',
-            'g.name'
+            'g.name',
          ],
          'FROM' => 'glpi_plugin_oneclick_changetemplategroups AS tg',
          'INNER JOIN' => [
             'glpi_groups AS g' => [
                'ON' => [
                   'tg' => 'groups_id',
-                  'g' => 'id'
-               ]
-            ]
+                  'g'  => 'id',
+               ],
+            ],
          ],
-         'WHERE' => ['tg.plugin_oneclick_changetemplates_id' => $ID]
+         'WHERE' => ['tg.plugin_oneclick_changetemplates_id' => $ID],
       ]);
 
-      echo "<div class='spaced'>";
-      echo "<table class='tab_cadre_fixe'>";
-      echo "<tr><th colspan='" . ($canedit ? 2 : 1) . "'>" . __('Assigned groups') . "</th></tr>";
-
-      if (count($iterator)) {
-         foreach ($iterator as $data) {
-            echo "<tr class='tab_bg_1'>";
-            echo "<td>" . $data['name'] . "</td>";
-            if ($canedit) {
-               echo "<td class='center' width='20'>";
-               Html::showSimpleForm(
-                  'pluginoneclicktemplatechangegroup.form.php',
-                  'delete',
-                  _x('button', 'Delete'),
-                  ['id' => $data['id']],
-                  'ti-trash'
-               );
-               echo "</td>";
-            }
-            echo "</tr>";
-         }
-      } else {
-         echo "<tr><td colspan='2' class='center'>" . __('No item found') . "</td></tr>";
+      $groups = [];
+      foreach ($iterator as $data) {
+         $groups[] = [
+            'name'        => $data['name'],
+            'delete_form' => $canedit
+               ? PluginOneclickView::capture(static function () use ($data) {
+                  Html::showSimpleForm(
+                     'pluginoneclicktemplatechangegroup.form.php',
+                     'delete',
+                     _x('button', 'Delete'),
+                     ['id' => $data['id']],
+                     'ti-trash'
+                  );
+               })
+               : '',
+         ];
       }
-      echo "</table></div>";
+
+      PluginOneclickView::display('template_groups.html.twig', [
+         'can_edit'          => $canedit,
+         'form_action'       => 'pluginoneclicktemplatechangegroup.form.php',
+         'template_id'       => $ID,
+         'template_id_field' => 'plugin_oneclick_changetemplates_id',
+         'csrf_token'        => Session::getNewCSRFToken(),
+         'add_label'         => _sx('button', 'Add'),
+         'group_dropdown'    => PluginOneclickView::capture(static function () use ($template) {
+            Group::dropdown(['name' => 'groups_id', 'entity' => $template->fields['entities_id']]);
+         }),
+         'groups'            => $groups,
+      ]);
    }
 }

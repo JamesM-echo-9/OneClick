@@ -4,7 +4,7 @@
 **Host:** GLPI (https://glpi-project.org)  
 **Marketplace target:** [GLPI Marketplace](https://plugins.glpi-project.org)  
 **License:** GPLv3+ (confirmed 2026-07-30 for marketplace distribution)  
-**Plugin version:** 1.1.2  
+**Plugin version:** 1.2.0  
 **Saved:** 2026-07-30  
 
 Tag meanings follow [compliance/compliance-guidance.md](compliance/compliance-guidance.md):
@@ -100,7 +100,7 @@ Default ticket status when unset in template: **CLOSED** (intentional quick logg
 | Static analysis | [ADOPT] / [OWN] | Prefer org SAST; plugin-owned review on authz paths. |
 | Documentation | [OWN] | README, INSTALL, admin/operator guides, this matrix, Stage1.md. |
 | Code review | [ADOPT] | Org process. |
-| Semantic versioning / CHANGELOG | [OWN] | See CHANGELOG.md; plugin version 1.1.2. |
+| Semantic versioning / CHANGELOG | [OWN] | See CHANGELOG.md; plugin version 1.2.0. |
 
 ## DevOps & CI/CD
 
@@ -140,7 +140,7 @@ See [regulations-standards.md](compliance/regulations-standards.md) §GLPI Marke
 | GLPI coding standards | [OWN] | Follow GLPI plugin conventions; full pass in Wave D. |
 | phpcs zero linting errors | [OWN] | **Gap** — tooling/CI in Stage 2 Wave D. |
 | No raw SQL (ORM only) | [OWN] | Install still uses `Migration::addPostQuery` CREATE TABLE strings; runtime DDL removed from Change forms in 1.1.2. Further ORM cleanup Wave D. |
-| Twig templating | [OWN] | **Gap / blocker** — UI still PHP `echo`; Twig migration Stage 2 Wave C. |
+| Twig templating | [OWN] | Plugin screens use `@oneclick/*.html.twig` via `PluginOneclickView` / `TemplateRenderer` (1.2.0). GLPI `showFormHeader`/`showFormButtons` and core Search remain; dropdown widgets captured into Twig. |
 | Session checks on front/ajax | [OWN] | Ticket + Change fronts require login (1.1.2). |
 | Rights validation on all entry points | [OWN] | Ticket hardened Stage 1; Change create/admin hardened 1.1.2. |
 | setup.php (plugin_version + plugin_init) | [OWN] | Present; registers Ticket + Change classes (1.1.2). |

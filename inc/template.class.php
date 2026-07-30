@@ -371,349 +371,146 @@ class PluginOneclickTemplate extends CommonDBTM {
       }
 
       $this->showFormHeader($options);
-      
-      // View mode toggle
+
       $view_mode = $_SESSION['plugin_oneclick_view_mode'] ?? 'simple';
-      
-      echo "<tr class='tab_bg_1'>";
-      echo "<td colspan='4' class='center'>";
-      echo "<button type='button' class='btn btn-sm' onclick='toggleViewMode(\"simple\")' id='btn_simple'>" . __('Simple View') . "</button>";
-      echo "<button type='button' class='btn btn-sm' onclick='toggleViewMode(\"complex\")' id='btn_complex'>" . __('Complex View') . "</button>";
-      echo Html::hidden('view_mode', ['value' => $view_mode, 'id' => 'view_mode']);
-      echo "</td></tr>";
-      
-      // Template Name
-      echo "<tr class='tab_bg_1'>";
-      echo "<td>" . __('Template Name') . " *</td>";
-      echo "<td colspan='3'>";
-      echo Html::input('name', ['value' => $this->fields['name'], 'size' => 50]);
-      echo "</td></tr>";
-      
-      // Entity Selection
-      echo "<tr class='tab_bg_1'>";
-      echo "<td>" . __('Entity') . " *</td>";
-      echo "<td>";
-      Entity::dropdown([
-         'name' => 'entities_id',
-         'value' => $this->fields['entities_id'],
-         'entity' => $_SESSION['glpiactiveentities'],
-         'on_change' => 'this.form.submit()'
+      $actiontime = $content_data['actiontime'] ?? 0;
+      $hours = (int) floor($actiontime / 60);
+      $minutes = (int) ($actiontime % 60);
+
+      PluginOneclickView::display('template_form_fields.html.twig', [
+         'view_mode'        => $view_mode,
+         'view_mode_hidden' => PluginOneclickView::capture(static function () use ($view_mode) {
+            echo Html::hidden('view_mode', ['value' => $view_mode, 'id' => 'view_mode']);
+         }),
+         'name_input' => PluginOneclickView::capture(function () {
+            echo Html::input('name', ['value' => $this->fields['name'], 'size' => 50]);
+         }),
+         'entity_dropdown' => PluginOneclickView::capture(function () {
+            Entity::dropdown([
+               'name'      => 'entities_id',
+               'value'     => $this->fields['entities_id'],
+               'entity'    => $_SESSION['glpiactiveentities'],
+               'on_change' => 'this.form.submit()',
+            ]);
+         }),
+         'recursive_dropdown' => PluginOneclickView::capture(function () {
+            Dropdown::showYesNo('is_recursive', $this->fields['is_recursive']);
+         }),
+         'active_dropdown' => PluginOneclickView::capture(function () {
+            Dropdown::showYesNo('is_active', $this->fields['is_active']);
+         }),
+         'category_dropdown' => PluginOneclickView::capture(function () use ($content_data) {
+            ITILCategory::dropdown([
+               'name'   => 'itilcategories_id',
+               'value'  => $content_data['itilcategories_id'] ?? 0,
+               'entity' => $this->fields['entities_id'],
+            ]);
+         }),
+         'priority_dropdown' => PluginOneclickView::capture(static function () use ($content_data) {
+            Ticket::dropdownPriority([
+               'name'  => 'priority',
+               'value' => $content_data['priority'] ?? 3,
+            ]);
+         }),
+         'duration_hours' => PluginOneclickView::capture(static function () use ($hours) {
+            Dropdown::showNumber('duration_hours', [
+               'value' => $hours,
+               'min'   => 0,
+               'max'   => 24,
+               'step'  => 1,
+            ]);
+         }),
+         'duration_minutes' => PluginOneclickView::capture(static function () use ($minutes) {
+            Dropdown::showNumber('duration_minutes', [
+               'value' => $minutes,
+               'min'   => 0,
+               'max'   => 59,
+               'step'  => 1,
+            ]);
+         }),
+         'user_dropdown' => PluginOneclickView::capture(function () use ($content_data) {
+            User::dropdown([
+               'name'   => '_users_id_assign',
+               'value'  => $content_data['_users_id_assign'] ?? 0,
+               'right'  => 'own_ticket',
+               'entity' => $this->fields['entities_id'],
+            ]);
+         }),
+         'ticket_name_input' => PluginOneclickView::capture(static function () use ($content_data) {
+            echo Html::input('ticket_name', [
+               'value' => $content_data['name'] ?? '',
+               'size'  => 80,
+            ]);
+         }),
+         'ticket_content' => PluginOneclickView::capture(static function () use ($content_data) {
+            Html::textarea([
+               'name'            => 'ticket_content',
+               'value'           => $content_data['content'] ?? '',
+               'cols'            => 80,
+               'rows'            => 6,
+               'enable_richtext' => true,
+            ]);
+         }),
+         'urgency_dropdown' => PluginOneclickView::capture(static function () use ($content_data) {
+            Ticket::dropdownUrgency([
+               'name'  => 'urgency',
+               'value' => $content_data['urgency'] ?? 3,
+            ]);
+         }),
+         'impact_dropdown' => PluginOneclickView::capture(static function () use ($content_data) {
+            Ticket::dropdownImpact([
+               'name'  => 'impact',
+               'value' => $content_data['impact'] ?? 3,
+            ]);
+         }),
+         'type_dropdown' => PluginOneclickView::capture(static function () use ($content_data) {
+            Ticket::dropdownType('type', ['value' => $content_data['type'] ?? Ticket::INCIDENT_TYPE]);
+         }),
+         'status_dropdown' => PluginOneclickView::capture(static function () use ($content_data) {
+            Ticket::dropdownStatus([
+               'name'  => 'status',
+               'value' => $content_data['status'] ?? Ticket::INCOMING,
+            ]);
+         }),
+         'group_dropdown' => PluginOneclickView::capture(function () use ($content_data) {
+            Group::dropdown([
+               'name'      => '_groups_id_assign',
+               'value'     => $content_data['_groups_id_assign'] ?? 0,
+               'entity'    => $this->fields['entities_id'],
+               'condition' => ['is_assign' => 1],
+            ]);
+         }),
+         'location_dropdown' => PluginOneclickView::capture(function () use ($content_data) {
+            Location::dropdown([
+               'name'   => 'locations_id',
+               'value'  => $content_data['locations_id'] ?? 0,
+               'entity' => $this->fields['entities_id'],
+            ]);
+         }),
+         'js_url' => Plugin::getWebDir('oneclick') . '/js/ticket_form.js',
+         'preview_labels' => [
+            'not_set'        => __('Not set', 'oneclick'),
+            'hour'           => _x('duration', 'hour'),
+            'minute'         => _x('duration', 'minute'),
+            'preview_title'  => __('Ticket Preview', 'oneclick'),
+            'close'          => __('Close'),
+            'preview_error'  => __('Preview error', 'oneclick'),
+            'entity'         => __('Entity'),
+            'title'          => __('Title'),
+            'category'       => __('Category'),
+            'priority'       => __('Priority'),
+            'urgency'        => __('Urgency'),
+            'impact'         => __('Impact'),
+            'type'           => __('Type'),
+            'status'         => __('Status'),
+            'assigned_group' => __('Assigned Group'),
+            'assigned_to'    => __('Assigned to'),
+            'location'       => __('Location'),
+            'duration'       => __('Duration'),
+            'description'    => __('Description'),
+         ],
       ]);
-      echo "</td>";
-      echo "<td>" . __('Child entities') . "</td>";
-      echo "<td>";
-      Dropdown::showYesNo('is_recursive', $this->fields['is_recursive']);
-      echo "</td></tr>";
 
-      // Active Status
-      echo "<tr class='tab_bg_1'>";
-      echo "<td>" . __('Active') . "</td>";
-      echo "<td colspan='3'>";
-      Dropdown::showYesNo('is_active', $this->fields['is_active']);
-      echo "</td></tr>";
-      
-      // Category
-      echo "<tr class='tab_bg_1'>";
-      echo "<td>" . __('Category') . " *</td>";
-      echo "<td colspan='3'>";
-      ITILCategory::dropdown([
-         'name' => 'itilcategories_id',
-         'value' => $content_data['itilcategories_id'] ?? 0,
-         'entity' => $this->fields['entities_id']
-      ]);
-      echo "</td></tr>";
-      
-      // Priority
-      echo "<tr class='tab_bg_1'>";
-      echo "<td>" . __('Priority') . " *</td>";
-      echo "<td>";
-      Ticket::dropdownPriority([
-         'name' => 'priority',
-         'value' => $content_data['priority'] ?? 3
-      ]);
-      echo "</td>";
-      
-      // Duration / Time to record
-      echo "<td>" . __('Duration') . "</td>";
-      echo "<td>";
-      $actiontime = $content_data['actiontime'] ?? 0; // in minutes
-      
-      $hours = floor($actiontime / 60);
-      $minutes = $actiontime % 60;
-      
-      echo __('Hours') . "&nbsp;";
-      Dropdown::showNumber('duration_hours', [
-          'value' => $hours,
-          'min' => 0,
-          'max' => 24,
-          'step' => 1
-      ]);
-      
-      echo "&nbsp;&nbsp;" . __('Minutes') . "&nbsp;";
-      Dropdown::showNumber('duration_minutes', [
-          'value' => $minutes,
-          'min' => 0,
-          'max' => 59, 
-          'step' => 1
-      ]);
-      echo "</td></tr>";
-      
-      echo "<tr class='tab_bg_1'>";
-      echo "<td>" . __('Assigned to') . "</td>";
-      echo "<td>";
-      User::dropdown([
-         'name' => '_users_id_assign',
-         'value' => $content_data['_users_id_assign'] ?? 0,
-         'right' => 'own_ticket',
-         'entity' => $this->fields['entities_id']
-      ]);
-      echo "</td></tr>";
-      
-      // Ticket Title
-      echo "<tr class='tab_bg_1'>";
-      echo "<td>" . __('Ticket Title') . " *</td>";
-      echo "<td colspan='3'>";
-      echo Html::input('ticket_name', [
-         'value' => $content_data['name'] ?? '',
-         'size' => 80
-      ]);
-      echo "</td></tr>";
-      
-      // Description
-      echo "<tr class='tab_bg_1'>";
-      echo "<td>" . __('Description') . " *</td>";
-      echo "<td colspan='3'>";
-      Html::textarea([
-         'name' => 'ticket_content',
-         'value' => $content_data['content'] ?? '',
-         'cols' => 80,
-         'rows' => 6,
-         'enable_richtext' => true
-      ]);
-      echo "</td></tr>";
-      
-      // Complex View Fields (hidden by default)
-      echo "<tr class='tab_bg_1 complex-field' style='display:none;'>";
-      echo "<td>" . __('Urgency') . "</td>";
-      echo "<td>";
-      Ticket::dropdownUrgency([
-         'name' => 'urgency',
-         'value' => $content_data['urgency'] ?? 3
-      ]);
-      echo "</td>";
-      echo "<td>" . __('Impact') . "</td>";
-      echo "<td>";
-      Ticket::dropdownImpact([
-         'name' => 'impact',
-         'value' => $content_data['impact'] ?? 3
-      ]);
-      echo "</td></tr>";
-      
-      echo "<tr class='tab_bg_1 complex-field' style='display:none;'>";
-      echo "<td>" . __('Type') . "</td>";
-      echo "<td>";
-      Ticket::dropdownType('type', ['value' => $content_data['type'] ?? Ticket::INCIDENT_TYPE]);
-      echo "</td>";
-      echo "<td>" . __('Status') . "</td>";
-      echo "<td>";
-      Ticket::dropdownStatus([
-         'name' => 'status',
-         'value' => $content_data['status'] ?? Ticket::INCOMING
-      ]);
-      echo "</td></tr>";
-      
-      echo "<tr class='tab_bg_1 complex-field' style='display:none;'>";
-      echo "<td>" . __('Assigned Group') . "</td>";
-      echo "<td colspan='3'>";
-      Group::dropdown([
-         'name' => '_groups_id_assign',
-         'value' => $content_data['_groups_id_assign'] ?? 0,
-         'entity' => $this->fields['entities_id'],
-         'condition' => ['is_assign' => 1]
-      ]);
-      echo "</td></tr>";
-      
-      echo "<tr class='tab_bg_1 complex-field' style='display:none;'>";
-      echo "<td>" . __('Location') . "</td>";
-      echo "<td colspan='3'>";
-      Location::dropdown([
-         'name' => 'locations_id',
-         'value' => $content_data['locations_id'] ?? 0,
-         'entity' => $this->fields['entities_id']
-      ]);
-      echo "</td></tr>";
-      
-      // Preview Button
-      echo "<tr class='tab_bg_1'>";
-      echo "<td colspan='4' class='center'>";
-      echo "<button type='button' class='btn btn-primary' onclick='previewTemplate()'>";
-      echo "<i class='ti ti-eye'></i> " . __('Preview Ticket');
-      echo "</button>";
-      echo "</td></tr>";
-      
-      // JavaScript for view toggle and preview
-      $js_hour = _x('duration', 'hour');
-      $js_minute = _x('duration', 'minute');
-      
-      echo "<script>
-      function toggleViewMode(mode) {
-         document.getElementById('view_mode').value = mode;
-         var complexFields = document.querySelectorAll('.complex-field');
-         if (mode === 'complex') {
-            complexFields.forEach(function(el) { el.style.display = ''; });
-            document.getElementById('btn_complex').classList.add('btn-primary');
-            document.getElementById('btn_simple').classList.remove('btn-primary');
-         } else {
-            complexFields.forEach(function(el) { el.style.display = 'none'; });
-            document.getElementById('btn_simple').classList.add('btn-primary');
-            document.getElementById('btn_complex').classList.remove('btn-primary');
-         }
-      }
-
-      function oneclickFieldText(fieldName) {
-         var el = jQuery('[name=\"' + fieldName + '\"]');
-         if (el.length === 0) {
-            return " . json_encode(__('Not set', 'oneclick')) . ";
-         }
-         if (el.is('select')) {
-            var txt = el.find('option:selected').text();
-            if (txt && txt.trim() !== '') {
-               return txt;
-            }
-         }
-         var s2 = el.next('.select2-container');
-         if (s2.length > 0) {
-            var rendered = s2.find('.select2-selection__rendered').text();
-            if (rendered && rendered.trim() !== '') {
-               return rendered;
-            }
-         }
-         var val = el.val();
-         return (val !== undefined && val !== null && String(val).trim() !== '')
-            ? String(val)
-            : " . json_encode(__('Not set', 'oneclick')) . ";
-      }
-
-      function oneclickStripHtml(html) {
-         var tmp = document.createElement('div');
-         tmp.innerHTML = html || '';
-         return tmp.textContent || tmp.innerText || '';
-      }
-
-      function oneclickAddPreviewRow(tbody, label, value) {
-         var tr = document.createElement('tr');
-         var th = document.createElement('th');
-         th.textContent = label;
-         var td = document.createElement('td');
-         td.textContent = value;
-         tr.appendChild(th);
-         tr.appendChild(td);
-         tbody.appendChild(tr);
-      }
-
-      function previewTemplate() {
-         try {
-            if (typeof tinyMCE !== 'undefined') {
-               tinyMCE.triggerSave();
-            }
-
-            var name = jQuery('[name=\"ticket_name\"]').val() || " . json_encode(__('Not set', 'oneclick')) . ";
-            var contentRaw = jQuery('[name=\"ticket_content\"]').val() || '';
-            var content = oneclickStripHtml(contentRaw);
-            if (!content.trim()) {
-               content = " . json_encode(__('Not set', 'oneclick')) . ";
-            }
-
-            var h = jQuery('[name=\"duration_hours\"]').val() || 0;
-            var m = jQuery('[name=\"duration_minutes\"]').val() || 0;
-            var duration = h + ' ' + " . json_encode($js_hour) . " + ' ' + m + ' ' + " . json_encode($js_minute) . ";
-
-            var existing = document.getElementById('oneclick-preview-modal');
-            if (existing) {
-               existing.remove();
-            }
-
-            var overlay = document.createElement('div');
-            overlay.id = 'oneclick-preview-modal';
-            overlay.className = 'modal fade show';
-            overlay.style.display = 'block';
-            overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
-            overlay.setAttribute('tabindex', '-1');
-            overlay.setAttribute('role', 'dialog');
-            overlay.setAttribute('aria-modal', 'true');
-
-            var dialog = document.createElement('div');
-            dialog.className = 'modal-dialog modal-lg modal-dialog-scrollable';
-            dialog.setAttribute('role', 'document');
-
-            var modalContent = document.createElement('div');
-            modalContent.className = 'modal-content';
-
-            var header = document.createElement('div');
-            header.className = 'modal-header';
-            var title = document.createElement('h5');
-            title.className = 'modal-title';
-            title.textContent = " . json_encode(__('Ticket Preview', 'oneclick')) . ";
-            var closeX = document.createElement('button');
-            closeX.type = 'button';
-            closeX.className = 'btn-close';
-            closeX.setAttribute('aria-label', " . json_encode(__('Close')) . ");
-            closeX.addEventListener('click', function() { overlay.remove(); });
-            header.appendChild(title);
-            header.appendChild(closeX);
-
-            var body = document.createElement('div');
-            body.className = 'modal-body';
-            var table = document.createElement('table');
-            table.className = 'tab_cadre_fixe';
-            table.style.width = '100%';
-            var tbody = document.createElement('tbody');
-            oneclickAddPreviewRow(tbody, " . json_encode(__('Entity')) . ", oneclickFieldText('entities_id'));
-            oneclickAddPreviewRow(tbody, " . json_encode(__('Title')) . ", name);
-            oneclickAddPreviewRow(tbody, " . json_encode(__('Category')) . ", oneclickFieldText('itilcategories_id'));
-            oneclickAddPreviewRow(tbody, " . json_encode(__('Priority')) . ", oneclickFieldText('priority'));
-            oneclickAddPreviewRow(tbody, " . json_encode(__('Urgency')) . ", oneclickFieldText('urgency'));
-            oneclickAddPreviewRow(tbody, " . json_encode(__('Impact')) . ", oneclickFieldText('impact'));
-            oneclickAddPreviewRow(tbody, " . json_encode(__('Type')) . ", oneclickFieldText('type'));
-            oneclickAddPreviewRow(tbody, " . json_encode(__('Status')) . ", oneclickFieldText('status'));
-            oneclickAddPreviewRow(tbody, " . json_encode(__('Assigned Group')) . ", oneclickFieldText('_groups_id_assign'));
-            oneclickAddPreviewRow(tbody, " . json_encode(__('Assigned to')) . ", oneclickFieldText('_users_id_assign'));
-            oneclickAddPreviewRow(tbody, " . json_encode(__('Location')) . ", oneclickFieldText('locations_id'));
-            oneclickAddPreviewRow(tbody, " . json_encode(__('Duration')) . ", duration);
-            oneclickAddPreviewRow(tbody, " . json_encode(__('Description')) . ", content);
-            table.appendChild(tbody);
-            body.appendChild(table);
-
-            var footer = document.createElement('div');
-            footer.className = 'modal-footer';
-            var closeBtn = document.createElement('button');
-            closeBtn.type = 'button';
-            closeBtn.className = 'btn btn-secondary';
-            closeBtn.textContent = " . json_encode(__('Close')) . ";
-            closeBtn.addEventListener('click', function() { overlay.remove(); });
-            footer.appendChild(closeBtn);
-
-            modalContent.appendChild(header);
-            modalContent.appendChild(body);
-            modalContent.appendChild(footer);
-            dialog.appendChild(modalContent);
-            overlay.appendChild(dialog);
-            overlay.addEventListener('click', function(e) {
-               if (e.target === overlay) {
-                  overlay.remove();
-               }
-            });
-            document.body.appendChild(overlay);
-         } catch (e) {
-            alert(" . json_encode(__('Preview error', 'oneclick')) . " + ': ' + e.message);
-            console.error(e);
-         }
-      }
-       
-       // Initialize view mode
-       toggleViewMode('" . $view_mode . "');
-       </script>";
-      
       $this->showFormButtons($options);
       return true;
    }
@@ -794,31 +591,29 @@ class PluginOneclickTemplate extends CommonDBTM {
    }
    
    static function showGroupTemplates(Group $group) {
-       global $DB;
-       
-       $ID = $group->getID();
-       
-       echo "<div class='spaced'>";
-       echo "<table class='tab_cadre_fixe'>";
-       echo "<tr><th>" . __('Assigned OneClick Templates', 'oneclick') . "</th></tr>";
-       
-       $iterator = $DB->request([
-           'SELECT' => 't.name',
-           'FROM' => 'glpi_plugin_oneclick_templates_groups',
-           'AS' => 'tg',
-           'INNER JOIN' => [
-               'glpi_plugin_oneclick_templates' => [
-                   'ON' => ['tg' => 'plugin_oneclick_templates_id', 'glpi_plugin_oneclick_templates' => 'id'],
-                   'AS' => 't'
-               ]
-           ],
-           'WHERE' => ['tg.groups_id' => $ID]
-       ]);
-       
-       foreach ($iterator as $data) {
-           echo "<tr><td>" . htmlspecialchars($data['name'], ENT_QUOTES, 'UTF-8') . "</td></tr>";
-       }
-       echo "</table></div>";
+      global $DB;
+
+      $names = [];
+      $iterator = $DB->request([
+         'SELECT' => 't.name',
+         'FROM'   => 'glpi_plugin_oneclick_templates_groups',
+         'AS'     => 'tg',
+         'INNER JOIN' => [
+            'glpi_plugin_oneclick_templates' => [
+               'ON' => ['tg' => 'plugin_oneclick_templates_id', 'glpi_plugin_oneclick_templates' => 'id'],
+               'AS' => 't',
+            ],
+         ],
+         'WHERE' => ['tg.groups_id' => $group->getID()],
+      ]);
+      foreach ($iterator as $data) {
+         $names[] = $data['name'];
+      }
+
+      PluginOneclickView::display('group_templates.html.twig', [
+         'heading' => __('Assigned OneClick Templates', 'oneclick'),
+         'names'   => $names,
+      ]);
    }
 
 }

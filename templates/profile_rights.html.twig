@@ -1,0 +1,31 @@
+<form action="{{ form_url }}" method="post">
+   <div class="spaced">
+      <table class="tab_cadre_fixe">
+         <tr>
+            <th colspan="2">{{ __('OneClick Configuration', 'oneclick') }}</th>
+         </tr>
+         <tr class="tab_bg_2">
+            <td>{{ __('Access OneClick (Operator)', 'oneclick') }}</td>
+            <td>{{ operator_dropdown|raw }}</td>
+         </tr>
+         <tr class="tab_bg_2">
+            <td>{{ __('Admin OneClick', 'oneclick') }}</td>
+            <td>{{ admin_dropdown|raw }}</td>
+         </tr>
+         {% if can_edit %}
+            <tr class="tab_bg_2">
+               <td colspan="2" class="center">
+                  <input type="hidden" name="profiles_id" value="{{ profiles_id }}">
+                  {% if row_id > 0 %}
+                     <input type="hidden" name="id" value="{{ row_id }}">
+                     {{ submit_update|raw }}
+                  {% else %}
+                     {{ submit_add|raw }}
+                  {% endif %}
+               </td>
+            </tr>
+         {% endif %}
+      </table>
+   </div>
+   <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token }}">
+</form>

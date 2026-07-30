@@ -374,28 +374,26 @@ class PluginOneclickChangeTemplate extends CommonDBTM
    {
       global $DB;
 
-      $ID = $group->getID();
-
-      echo "<div class='spaced'>";
-      echo "<table class='tab_cadre_fixe'>";
-      echo "<tr><th>" . __('Assigned OneClick Change Templates', 'oneclick') . "</th></tr>";
-
+      $names = [];
       $iterator = $DB->request([
-         'SELECT' => 't.name',
+         'SELECT'   => 't.name',
          'DISTINCT' => true,
-         'FROM' => 'glpi_plugin_oneclick_changetemplategroups AS tg',
+         'FROM'     => 'glpi_plugin_oneclick_changetemplategroups AS tg',
          'INNER JOIN' => [
             'glpi_plugin_oneclick_changetemplates AS t' => [
-               'ON' => ['tg' => 'plugin_oneclick_changetemplates_id', 't' => 'id']
-            ]
+               'ON' => ['tg' => 'plugin_oneclick_changetemplates_id', 't' => 'id'],
+            ],
          ],
-         'WHERE' => ['tg.groups_id' => $ID]
+         'WHERE' => ['tg.groups_id' => $group->getID()],
       ]);
-
       foreach ($iterator as $data) {
-         echo "<tr><td>" . htmlspecialchars($data['name'], ENT_QUOTES, 'UTF-8') . "</td></tr>";
+         $names[] = $data['name'];
       }
-      echo "</table></div>";
+
+      PluginOneclickView::display('group_templates.html.twig', [
+         'heading' => __('Assigned OneClick Change Templates', 'oneclick'),
+         'names'   => $names,
+      ]);
    }
 
    /**
@@ -474,340 +472,185 @@ class PluginOneclickChangeTemplate extends CommonDBTM
 
       $this->showFormHeader($options);
 
-      // Section heading for clarity (v1.1.1)
-      echo "<tr class='tab_bg_1'>";
-      echo "<th colspan='4' class='center'>";
-      echo "<h2>" . __('Change Template', 'oneclick') . "</h2>";
-      echo "</th></tr>";
+      $actiontime = $content_data['actiontime'] ?? 0;
+      $hours = (int) floor($actiontime / 60);
+      $minutes = (int) ($actiontime % 60);
 
-      // Template Name
-      echo "<tr class='tab_bg_1'>";
-      echo "<td>" . __('Template Name') . " *</td>";
-      echo "<td colspan='3'>";
-      echo Html::input('name', ['value' => $this->fields['name'], 'size' => 50]);
-      echo "</td></tr>";
-
-      // Entity Selection
-      echo "<tr class='tab_bg_1'>";
-      echo "<td>" . __('Entity') . " *</td>";
-      echo "<td>";
-      Entity::dropdown([
-         'name' => 'entities_id',
-         'value' => $this->fields['entities_id'],
-         'entity' => $_SESSION['glpiactiveentities'],
-         'on_change' => 'this.form.submit()'
+      PluginOneclickView::display('change_template_form_fields.html.twig', [
+         'name_input' => PluginOneclickView::capture(function () {
+            echo Html::input('name', ['value' => $this->fields['name'], 'size' => 50]);
+         }),
+         'entity_dropdown' => PluginOneclickView::capture(function () {
+            Entity::dropdown([
+               'name'      => 'entities_id',
+               'value'     => $this->fields['entities_id'],
+               'entity'    => $_SESSION['glpiactiveentities'],
+               'on_change' => 'this.form.submit()',
+            ]);
+         }),
+         'recursive_dropdown' => PluginOneclickView::capture(function () {
+            Dropdown::showYesNo('is_recursive', $this->fields['is_recursive']);
+         }),
+         'active_dropdown' => PluginOneclickView::capture(function () {
+            Dropdown::showYesNo('is_active', $this->fields['is_active']);
+         }),
+         'category_dropdown' => PluginOneclickView::capture(function () use ($content_data) {
+            ITILCategory::dropdown([
+               'name'   => 'itilcategories_id',
+               'value'  => $content_data['itilcategories_id'] ?? 0,
+               'entity' => $this->fields['entities_id'],
+            ]);
+         }),
+         'priority_dropdown' => PluginOneclickView::capture(static function () use ($content_data) {
+            Change::dropdownPriority([
+               'name'  => 'priority',
+               'value' => $content_data['priority'] ?? 3,
+            ]);
+         }),
+         'duration_hours' => PluginOneclickView::capture(static function () use ($hours) {
+            Dropdown::showNumber('duration_hours', [
+               'value' => $hours,
+               'min'   => 0,
+               'max'   => 24,
+               'step'  => 1,
+            ]);
+         }),
+         'duration_minutes' => PluginOneclickView::capture(static function () use ($minutes) {
+            Dropdown::showNumber('duration_minutes', [
+               'value' => $minutes,
+               'min'   => 0,
+               'max'   => 59,
+               'step'  => 1,
+            ]);
+         }),
+         'user_dropdown' => PluginOneclickView::capture(function () use ($content_data) {
+            User::dropdown([
+               'name'   => '_users_id_assign',
+               'value'  => $content_data['_users_id_assign'] ?? 0,
+               'right'  => 'own_ticket',
+               'entity' => $this->fields['entities_id'],
+            ]);
+         }),
+         'change_name_input' => PluginOneclickView::capture(static function () use ($content_data) {
+            echo Html::input('change_name', [
+               'value' => $content_data['name'] ?? '',
+               'size'  => 80,
+            ]);
+         }),
+         'change_content' => PluginOneclickView::capture(static function () use ($content_data) {
+            Html::textarea([
+               'name'            => 'change_content',
+               'value'           => $content_data['content'] ?? '',
+               'cols'            => 80,
+               'rows'            => 6,
+               'enable_richtext' => true,
+            ]);
+         }),
+         'impactcontent' => PluginOneclickView::capture(static function () use ($content_data) {
+            Html::textarea([
+               'name'            => 'impactcontent',
+               'value'           => $content_data['impactcontent'] ?? '',
+               'cols'            => 80,
+               'rows'            => 4,
+               'enable_richtext' => true,
+            ]);
+         }),
+         'controlistcontent' => PluginOneclickView::capture(static function () use ($content_data) {
+            Html::textarea([
+               'name'            => 'controlistcontent',
+               'value'           => $content_data['controlistcontent'] ?? '',
+               'cols'            => 80,
+               'rows'            => 4,
+               'enable_richtext' => true,
+            ]);
+         }),
+         'rolloutplancontent' => PluginOneclickView::capture(static function () use ($content_data) {
+            Html::textarea([
+               'name'            => 'rolloutplancontent',
+               'value'           => $content_data['rolloutplancontent'] ?? '',
+               'cols'            => 80,
+               'rows'            => 4,
+               'enable_richtext' => true,
+            ]);
+         }),
+         'backoutplancontent' => PluginOneclickView::capture(static function () use ($content_data) {
+            Html::textarea([
+               'name'            => 'backoutplancontent',
+               'value'           => $content_data['backoutplancontent'] ?? '',
+               'cols'            => 80,
+               'rows'            => 4,
+               'enable_richtext' => true,
+            ]);
+         }),
+         'checklistcontent' => PluginOneclickView::capture(static function () use ($content_data) {
+            Html::textarea([
+               'name'            => 'checklistcontent',
+               'value'           => $content_data['checklistcontent'] ?? '',
+               'cols'            => 80,
+               'rows'            => 4,
+               'enable_richtext' => false,
+            ]);
+         }),
+         'urgency_dropdown' => PluginOneclickView::capture(static function () use ($content_data) {
+            Change::dropdownUrgency([
+               'name'  => 'urgency',
+               'value' => $content_data['urgency'] ?? 3,
+            ]);
+         }),
+         'impact_dropdown' => PluginOneclickView::capture(static function () use ($content_data) {
+            Change::dropdownImpact([
+               'name'  => 'impact',
+               'value' => $content_data['impact'] ?? 3,
+            ]);
+         }),
+         'status_dropdown' => PluginOneclickView::capture(static function () use ($content_data) {
+            Change::dropdownStatus([
+               'name'  => 'status',
+               'value' => $content_data['status'] ?? Change::ACCEPTED,
+            ]);
+         }),
+         'group_dropdown' => PluginOneclickView::capture(function () use ($content_data) {
+            Group::dropdown([
+               'name'      => '_groups_id_assign',
+               'value'     => $content_data['_groups_id_assign'] ?? 0,
+               'entity'    => $this->fields['entities_id'],
+               'condition' => ['is_assign' => 1],
+            ]);
+         }),
+         'location_dropdown' => PluginOneclickView::capture(function () use ($content_data) {
+            Location::dropdown([
+               'name'   => 'locations_id',
+               'value'  => $content_data['locations_id'] ?? 0,
+               'entity' => $this->fields['entities_id'],
+            ]);
+         }),
+         'js_url' => Plugin::getWebDir('oneclick') . '/js/change_form.js',
+         'preview_labels' => [
+            'not_set'          => __('Not set', 'oneclick'),
+            'hour'             => _x('duration', 'hour'),
+            'minute'           => _x('duration', 'minute'),
+            'preview_title'    => __('Change Preview', 'oneclick'),
+            'close'            => __('Close'),
+            'preview_error'    => __('Preview error', 'oneclick'),
+            'entity'           => __('Entity'),
+            'title'            => __('Title'),
+            'category'         => __('Category'),
+            'priority'         => __('Priority'),
+            'urgency'          => __('Urgency'),
+            'impact'           => __('Impact'),
+            'status'           => __('Status'),
+            'assigned_group'   => __('Assigned Group', 'oneclick'),
+            'assigned_user'    => __('Assigned User', 'oneclick'),
+            'location'         => __('Location'),
+            'duration'         => __('Duration'),
+            'description'      => __('Description'),
+            'impact_analysis'  => __('Impact Analysis'),
+            'control_list'     => __('Control list'),
+            'deployment_plan'  => __('Deployment plan'),
+            'backup_plan'      => __('Backup plan'),
+            'checklist'        => __('Checklist', 'oneclick'),
+         ],
       ]);
-      echo "</td>";
-      echo "<td>" . __('Child entities') . "</td>";
-      echo "<td>";
-      Dropdown::showYesNo('is_recursive', $this->fields['is_recursive']);
-      echo "</td></tr>";
-
-      // Active Status
-      echo "<tr class='tab_bg_1'>";
-      echo "<td>" . __('Active') . "</td>";
-      echo "<td colspan='3'>";
-      Dropdown::showYesNo('is_active', $this->fields['is_active']);
-      echo "</td></tr>";
-
-      // Category
-      echo "<tr class='tab_bg_1'>";
-      echo "<td>" . __('Category') . " *</td>";
-      echo "<td colspan='3'>";
-      ITILCategory::dropdown([
-         'name' => 'itilcategories_id',
-         'value' => $content_data['itilcategories_id'] ?? 0,
-         'entity' => $this->fields['entities_id']
-      ]);
-      echo "</td></tr>";
-
-      // Priority
-      echo "<tr class='tab_bg_1'>";
-      echo "<td>" . __('Priority') . " *</td>";
-      echo "<td>";
-      Change::dropdownPriority([
-         'name' => 'priority',
-         'value' => $content_data['priority'] ?? 3
-      ]);
-      echo "</td>";
-
-      // Duration / Time to record
-      echo "<td>" . __('Duration') . "</td>";
-      echo "<td>";
-      $actiontime = $content_data['actiontime'] ?? 0; // in minutes
-
-      $hours = floor($actiontime / 60);
-      $minutes = $actiontime % 60;
-
-      echo __('Hours') . "&nbsp;";
-      Dropdown::showNumber('duration_hours', [
-         'value' => $hours,
-         'min' => 0,
-         'max' => 24,
-         'step' => 1
-      ]);
-
-      echo "&nbsp;&nbsp;" . __('Minutes') . "&nbsp;";
-      Dropdown::showNumber('duration_minutes', [
-         'value' => $minutes,
-         'min' => 0,
-         'max' => 59,
-         'step' => 1
-      ]);
-      echo "</td></tr>";
-
-      echo "<tr class='tab_bg_1'>";
-      echo "<td>" . __('Assigned to') . "</td>";
-      echo "<td>";
-      User::dropdown([
-         'name' => '_users_id_assign',
-         'value' => $content_data['_users_id_assign'] ?? 0,
-         'right' => 'own_ticket',
-         'entity' => $this->fields['entities_id']
-      ]);
-      echo "</td>";
-
-      // Change Title
-      echo "<td>" . __('Change Title') . " *</td>";
-      echo "<td>";
-      echo Html::input('change_name', [
-         'value' => $content_data['name'] ?? '',
-         'size' => 80
-      ]);
-      echo "</td></tr>";
-
-      // Description
-      echo "<tr class='tab_bg_1'>";
-      echo "<td>" . __('Description') . " *</td>";
-      echo "<td colspan='3'>";
-      Html::textarea([
-         'name' => 'change_content',
-         'value' => $content_data['content'] ?? '',
-         'cols' => 80,
-         'rows' => 6,
-         'enable_richtext' => true
-      ]);
-      echo "</td></tr>";
-
-      // Change-specific fields (always visible for Changes)
-      echo "<tr class='tab_bg_1'>";
-      echo "<td>" . __('Analysis impact') . "</td>";
-      echo "<td colspan='3'>";
-      Html::textarea([
-         'name' => 'impactcontent',
-         'value' => $content_data['impactcontent'] ?? '',
-         'cols' => 80,
-         'rows' => 4,
-         'enable_richtext' => true
-      ]);
-      echo "</td></tr>";
-
-      echo "<tr class='tab_bg_1'>";
-      echo "<td>" . __('Control list') . "</td>";
-      echo "<td colspan='3'>";
-      Html::textarea([
-         'name' => 'controlistcontent',
-         'value' => $content_data['controlistcontent'] ?? '',
-         'cols' => 80,
-         'rows' => 4,
-         'enable_richtext' => true
-      ]);
-      echo "</td></tr>";
-
-      echo "<tr class='tab_bg_1'>";
-      echo "<td>" . __('Deployment plan') . "</td>";
-      echo "<td colspan='3'>";
-      Html::textarea([
-         'name' => 'rolloutplancontent',
-         'value' => $content_data['rolloutplancontent'] ?? '',
-         'cols' => 80,
-         'rows' => 4,
-         'enable_richtext' => true
-      ]);
-      echo "</td></tr>";
-
-      echo "<tr class='tab_bg_1'>";
-      echo "<td>" . __('Backup plan') . "</td>";
-      echo "<td colspan='3'>";
-      Html::textarea([
-         'name' => 'backoutplancontent',
-         'value' => $content_data['backoutplancontent'] ?? '',
-         'cols' => 80,
-         'rows' => 4,
-         'enable_richtext' => true
-      ]);
-      echo "</td></tr>";
-
-      echo "<tr class='tab_bg_1'>";
-      echo "<td>" . __('Checklist') . "</td>";
-      echo "<td colspan='3'>";
-      Html::textarea([
-         'name' => 'checklistcontent',
-         'value' => $content_data['checklistcontent'] ?? '',
-         'cols' => 80,
-         'rows' => 4,
-         'enable_richtext' => false  // Plain text for checklist
-      ]);
-      echo "</td></tr>";
-
-      // Complex View Fields - All always visible (v1.1.1)
-      echo "<tr class='tab_bg_1'>";
-      echo "<td>" . __('Urgency') . "</td>";
-      echo "<td>";
-      Change::dropdownUrgency([
-         'name' => 'urgency',
-         'value' => $content_data['urgency'] ?? 3
-      ]);
-      echo "</td>";
-      echo "<td>" . __('Impact') . "</td>";
-      echo "<td>";
-      Change::dropdownImpact([
-         'name' => 'impact',
-         'value' => $content_data['impact'] ?? 3
-      ]);
-      echo "</td></tr>";
-
-      echo "<tr class='tab_bg_1'>";
-      echo "<td>" . __('Status') . "</td>";
-      echo "<td colspan='3'>";
-      Change::dropdownStatus([
-         'name' => 'status',
-         'value' => $content_data['status'] ?? Change::ACCEPTED
-      ]);
-      echo "</td></tr>";
-
-      echo "<tr class='tab_bg_1'>";
-      echo "<td>" . __('Assigned Group') . "</td>";
-      echo "<td>";
-      Group::dropdown([
-         'name' => '_groups_id_assign',
-         'value' => $content_data['_groups_id_assign'] ?? 0,
-         'entity' => $this->fields['entities_id'],
-         'condition' => ['is_assign' => 1]
-      ]);
-      echo "</td>";
-
-      echo "<td>" . __('Location') . "</td>";
-      echo "<td>";
-      Location::dropdown([
-         'name' => 'locations_id',
-         'value' => $content_data['locations_id'] ?? 0,
-         'entity' => $this->fields['entities_id']
-      ]);
-      echo "</td></tr>";
-
-      // Preview Button
-      echo "<tr class='tab_bg_1'>";
-      echo "<td colspan='4' class='center'>";
-      echo "<button type='button' class='btn btn-primary' onclick='previewChangeTemplate()'>";
-      echo "<i class='fas fa-eye'></i> " . __('Preview Change');
-      echo "</button>";
-      echo "</td></tr>";
-
-      // JavaScript for preview (v1.1.1 - removed view toggle)
-      $js_hour = _x('duration', 'hour');
-      $js_minute = _x('duration', 'minute');
-
-      echo "<script>
-      function previewChangeTemplate() {
-         try {
-            var $ = jQuery;
-            
-            // Helper to get text from Select or Fallback
-            function getFieldText(fieldName) {
-                var el = $('[name=\"' + fieldName + '\"]');
-                if (el.length === 0) return 'Not set';
-                
-                // If standard select
-                if (el.is('select')) {
-                    var txt = el.find('option:selected').text();
-                    if (txt && txt.trim() !== '') return txt;
-                }
-                
-                // Check if there is a Select2 container nearby
-                var s2 = el.next('.select2-container');
-                if (s2.length > 0) {
-                    return s2.find('.select2-selection__rendered').text() || 'Not set';
-                }
-                
-                return el.val() || 'Not set';
-            }
-            
-            var name = $('[name=\"change_name\"]').val() || 'Not set';
-            
-            // Get content - Force TinyMCE to update textarea
-            if (typeof tinyMCE !== 'undefined') {
-                tinyMCE.triggerSave();
-            }
-            var content = $('[name=\"change_content\"]').val();
-            if (!content || content.trim() === '') content = 'Not set';
-            
-            // Duration
-            var h = $('[name=\"duration_hours\"]').val() || 0;
-            var m = $('[name=\"duration_minutes\"]').val() || 0;
-            var duration = h + ' ' + '$js_hour' + ' ' + m + ' ' + '$js_minute';
-            
-            // Change-specific fields
-            var impact = $('[name=\"impactcontent\"]').val() || 'Not set';
-            var controllist = $('[name=\"controlistcontent\"]').val() || 'Not set';
-            var rollout = $('[name=\"rolloutplancontent\"]').val() || 'Not set';
-            var backout = $('[name=\"backoutplancontent\"]').val() || 'Not set';
-            var checklist = $('[name=\"checklistcontent\"]').val() || 'Not set';
-            
-            var formData = {
-               name: name,
-               content: content,
-               priority: getFieldText('priority'),
-               category: getFieldText('itilcategories_id'),
-               entity: getFieldText('entities_id'),
-               urgency: getFieldText('urgency'),
-               impact: getFieldText('impact'),
-               status: getFieldText('status'),
-               group: getFieldText('_groups_id_assign'),
-               user: getFieldText('_users_id_assign'),
-               location: getFieldText('locations_id'),
-               duration: duration,
-               impactcontent: impact,
-               controlistcontent: controllist,
-               rolloutplancontent: rollout,
-               backoutplancontent: backout,
-               checklistcontent: checklist
-            };
-             
-             var preview = '<div class=\"modal\" style=\"display:flex; align-items:center; justify-content:center; position:fixed; z-index:9999; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.6); backdrop-filter:blur(8px);\" onclick=\"this.remove()\">' +
-                '<div style=\"background:rgba(255,255,255,0.9); margin:auto; padding:35px; width:90%; max-width:750px; border-radius:30px; border:1px solid rgba(255,255,255,0.2); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); max-height:85vh; overflow-y:auto; position:relative;\" onclick=\"event.stopPropagation()\">' +
-                '<h2 style=\"margin-top:0; font-weight:800; background:linear-gradient(135deg, #2af598 0%, #009efd 100%); -webkit-background-clip:text; -webkit-fill-color:transparent; color: #4a5568;\">' + '" . __('Change Preview', 'oneclick') . "' + '</h2>' +
-                '<table class=\"tab_cadre_fixe\" style=\"width:100%; border-collapse: separate; border-spacing: 0 10px;\">' +
-                '<tr><th style=\"width:35%; padding:15px; background:#f7fafc; border-radius:12px 0 0 12px;\">' + '" . __('Field') . "' + '</th><th style=\"background:#f7fafc; border-radius:0 12px 12px 0;\">' + '" . __('Value') . "' + '</th></tr>' +
-                '<tr><td><b>' + '" . __('Entity') . "' + '</b></td><td>' + formData.entity + '</td></tr>' +
-                '<tr><td><b>' + '" . __('Title') . "' + '</b></td><td>' + formData.name + '</td></tr>' +
-                '<tr><td><b>' + '" . __('Category') . "' + '</b></td><td>' + formData.category + '</td></tr>' +
-                '<tr><td><b>' + '" . __('Priority') . "' + '</b></td><td>' + formData.priority + '</td></tr>' +
-                '<tr><td><b>' + '" . __('Urgency') . "' + '</b></td><td>' + formData.urgency + '</td></tr>' +
-                 '<tr><td><b>' + '" . __('Impact') . "' + '</b></td><td>' + formData.impact + '</td></tr>' +
-                 '<tr><td><b>' + '" . __('Status') . "' + '</b></td><td>' + formData.status + '</td></tr>' +
-                '<tr><td><b>' + '" . __('Assigned Group', 'oneclick') . "' + '</b></td><td>' + formData.group + '</td></tr>' +
-                '<tr><td><b>' + '" . __('Assigned User', 'oneclick') . "' + '</b></td><td>' + formData.user + '</td></tr>' +
-                '<tr><td><b>' + '" . __('Location') . "' + '</b></td><td>' + formData.location + '</td></tr>' +
-                '<tr><td><b>' + '" . __('Duration') . "' + '</b></td><td>' + formData.duration + '</td></tr>' +
-                '<tr><td><b style=\"display:block; margin-bottom:10px;\">' + '" . __('Description') . "' + '</b></td><td><div style=\"background:#f8fafc; padding:15px; border-radius:12px; border:1px solid #edf2f7; font-size:0.95em;\">' + formData.content + '</div></td></tr>' +
-                '<tr><td><b style=\"display:block; margin-bottom:10px;\">' + '" . __('Impact Analysis') . "' + '</b></td><td><div style=\"background:#fff0f0; padding:15px; border-radius:12px; border:1px solid #fed7d7; font-size:0.95em;\">' + formData.impactcontent + '</div></td></tr>' +
-                '<tr><td><b style=\"display:block; margin-bottom:10px;\">' + '" . __('Control list') . "' + '</b></td><td><div style=\"background:#f0fff4; padding:15px; border-radius:12px; border:1px solid #c6f6d5; font-size:0.95em;\">' + formData.controlistcontent + '</div></td></tr>' +
-                '<tr><td><b style=\"display:block; margin-bottom:10px;\">' + '" . __('Deployment plan') . "' + '</b></td><td><div style=\"background:#ebf8ff; padding:15px; border-radius:12px; border:1px solid #bee3f8; font-size:0.95em;\">' + formData.rolloutplancontent + '</div></td></tr>' +
-                '<tr><td><b style=\"display:block; margin-bottom:10px;\">' + '" . __('Backup plan') . "' + '</b></td><td><div style=\"background:#fffaf0; padding:15px; border-radius:12px; border:1px solid #feebc8; font-size:0.95em;\">' + formData.backoutplancontent + '</div></td></tr>' +
-                '<tr><td><b style=\"display:block; margin-bottom:10px;\">' + '" . __('Checklist', 'oneclick') . "' + '</b></td><td><div style=\"background:#f7fafc; padding:15px; border-radius:12px; border:1px solid #e2e8f0; font-size:0.95em; white-space:pre-wrap;\">' + formData.checklistcontent + '</div></td></tr>' +
-                '</table>' +
-                '<div style=\"text-align:center; margin-top:30px;\">' +
-                '<button class=\"btn btn-primary\" style=\"border-radius:20px; padding:12px 40px; font-weight:700; background:linear-gradient(135deg, #2af598 0%, #009efd 100%); border:none;\" onclick=\"this.closest(\'.modal\').remove()\">' + '" . __('Close') . "' + '</button>' +
-                '</div></div></div>';
-             
-             $('body').append(preview);
-          } catch(e) {
-             alert('Preview error: ' + e.message);
-             console.error(e);
-          }
-       }
-       </script>";
 
       if ($ID <= 0) {
          $options['add'] = true;

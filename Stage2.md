@@ -1,9 +1,9 @@
 # Stage 2 — GLPI Marketplace readiness & release compliance (`oneclick`)
 
-**Status:** In progress — Wave A done; Wave B done in 1.1.2; Waves C–F remaining  
+**Status:** In progress — Waves A–C done (1.2.0); Waves D–F remaining  
 **Depends on:** [Stage1.md](Stage1.md) complete (security / theme-native UI / baseline matrix)  
 **Saved:** 2026-07-30  
-**Current plugin version:** 1.1.2  
+**Current plugin version:** 1.2.0  
 **License:** GPLv3+ confirmed (2026-07-30) for GLPI Marketplace distribution  
 
 ## Goal
@@ -22,7 +22,7 @@ Stage 1 made the plugin **safe and usable**. Stage 2 makes it **marketplace-acce
 
 | Marketplace requirement | Current state | Severity |
 |-------------------------|---------------|----------|
-| Twig for all UI | Heavy `echo`/inline HTML in `front/` + `inc/*` forms; **no** `templates/` Twig tree | **Blocker** |
+| Twig for all UI | Plugin `templates/` + `PluginOneclickView`; dashboard/forms/tabs migrated (1.2.0). Residual: CommonDBTM form chrome via core helpers | **Done (C)** |
 | No raw SQL / ORM only | Install uses raw `CREATE TABLE` via `$migration->addPostQuery`; Change runtime-`ALTER` removed in 1.1.2 | **High** |
 | phpcs / PSR-12 / GLPI standards | No phpcs config or CI lint gate; style inconsistent | **High** |
 | Session + rights on every `front/` / `ajax/` | Ticket + Change fronts hardened (1.1.2) | **Done (B)** |
@@ -84,9 +84,11 @@ Stage 1 hardened **Ticket** create/dashboard/admin. **Change** flows still look 
 | **C5** | Change template UI → Twig | Same for Change forms, group tabs, create UX | Change UI Twig-based |
 | **C6** | Ban new inline HTML | Document convention; optionally add a CI grep/fail for large `echo "<` blocks in `inc/` / `front/` | Policy + check in place |
 
-**Wave C done when:** Marketplace Twig requirement is met for all plugin-owned screens (no substantive inline HTML UI).
+**Wave C done when:** Marketplace Twig requirement is met for all plugin-owned screens (no substantive inline HTML UI). ✅ (1.2.0)
 
-**Note:** This is the largest Stage 2 effort. Prefer incremental PRs (dashboard first, then forms).
+**Convention (C6):** New UI must go through `PluginOneclickView::display()` / `templates/`. Do not add `echo "<..."` markup in `front/` or `inc/`. GLPI dropdown/`Html::*` widgets may be captured with `PluginOneclickView::capture()` and passed into Twig as trusted HTML. Prefer CI grep in Wave D/F if regressions appear.
+
+**Note:** This was the largest Stage 2 effort; dashboard landed first, then tabs/forms.
 
 ---
 
@@ -190,4 +192,13 @@ flowchart TD
 - [COMPLIANCE.md](COMPLIANCE.md)  
 - [README.md](README.md)  
 - [INSTALL.md](INSTALL.md)  
-- [https://plugins.glpi-project.org](https://plugins.glpi-project.org)  
+- [https://plugins.glpi-project.org](https://plugins.glpi-project.org)
+
+---
+
+## Progress log
+
+| Date | Version | Notes |
+|------|---------|-------|
+| 2026-07-30 | 1.1.2 | Waves A–B: marketplace matrix, Change authz parity |
+| 2026-07-30 | 1.2.0 | Wave C: Twig UI (`templates/`, dashboard, tabs, Ticket/Change forms, preview JS) |  

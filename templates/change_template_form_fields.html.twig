@@ -1,0 +1,107 @@
+{# Change template form field rows (inside CommonDBTM form table) #}
+<tr class="tab_bg_1">
+   <th colspan="4" class="center">
+      <h2>{{ __('Change Template', 'oneclick') }}</h2>
+   </th>
+</tr>
+
+<tr class="tab_bg_1">
+   <td>{{ __('Template Name') }} *</td>
+   <td colspan="3">{{ name_input|raw }}</td>
+</tr>
+
+<tr class="tab_bg_1">
+   <td>{{ __('Entity') }} *</td>
+   <td>{{ entity_dropdown|raw }}</td>
+   <td>{{ __('Child entities') }}</td>
+   <td>{{ recursive_dropdown|raw }}</td>
+</tr>
+
+<tr class="tab_bg_1">
+   <td>{{ __('Active') }}</td>
+   <td colspan="3">{{ active_dropdown|raw }}</td>
+</tr>
+
+<tr class="tab_bg_1">
+   <td>{{ __('Category') }} *</td>
+   <td colspan="3">{{ category_dropdown|raw }}</td>
+</tr>
+
+<tr class="tab_bg_1">
+   <td>{{ __('Priority') }} *</td>
+   <td>{{ priority_dropdown|raw }}</td>
+   <td>{{ __('Duration') }}</td>
+   <td>
+      {{ __('Hours') }}&nbsp;{{ duration_hours|raw }}
+      &nbsp;&nbsp;{{ __('Minutes') }}&nbsp;{{ duration_minutes|raw }}
+   </td>
+</tr>
+
+<tr class="tab_bg_1">
+   <td>{{ __('Assigned to') }}</td>
+   <td>{{ user_dropdown|raw }}</td>
+   <td>{{ __('Change Title') }} *</td>
+   <td>{{ change_name_input|raw }}</td>
+</tr>
+
+<tr class="tab_bg_1">
+   <td>{{ __('Description') }} *</td>
+   <td colspan="3">{{ change_content|raw }}</td>
+</tr>
+
+<tr class="tab_bg_1">
+   <td>{{ __('Analysis impact') }}</td>
+   <td colspan="3">{{ impactcontent|raw }}</td>
+</tr>
+
+<tr class="tab_bg_1">
+   <td>{{ __('Control list') }}</td>
+   <td colspan="3">{{ controlistcontent|raw }}</td>
+</tr>
+
+<tr class="tab_bg_1">
+   <td>{{ __('Deployment plan') }}</td>
+   <td colspan="3">{{ rolloutplancontent|raw }}</td>
+</tr>
+
+<tr class="tab_bg_1">
+   <td>{{ __('Backup plan') }}</td>
+   <td colspan="3">{{ backoutplancontent|raw }}</td>
+</tr>
+
+<tr class="tab_bg_1">
+   <td>{{ __('Checklist') }}</td>
+   <td colspan="3">{{ checklistcontent|raw }}</td>
+</tr>
+
+<tr class="tab_bg_1">
+   <td>{{ __('Urgency') }}</td>
+   <td>{{ urgency_dropdown|raw }}</td>
+   <td>{{ __('Impact') }}</td>
+   <td>{{ impact_dropdown|raw }}</td>
+</tr>
+
+<tr class="tab_bg_1">
+   <td>{{ __('Status') }}</td>
+   <td colspan="3">{{ status_dropdown|raw }}</td>
+</tr>
+
+<tr class="tab_bg_1">
+   <td>{{ __('Assigned Group') }}</td>
+   <td>{{ group_dropdown|raw }}</td>
+   <td>{{ __('Location') }}</td>
+   <td>{{ location_dropdown|raw }}</td>
+</tr>
+
+<tr class="tab_bg_1">
+   <td colspan="4" class="center">
+      <button type="button" class="btn btn-primary" onclick="previewChangeTemplate()">
+         <i class="fas fa-eye"></i> {{ __('Preview Change') }}
+      </button>
+   </td>
+</tr>
+
+<script>
+window.OneClickChangePreview = {{ preview_labels|json_encode|raw }};
+</script>
+<script src="{{ js_url }}"></script>

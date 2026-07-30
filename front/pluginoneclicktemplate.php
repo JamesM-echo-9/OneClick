@@ -47,12 +47,10 @@ Html::header(
 $params = [];
 if (PluginOneclickTemplate::canCreate()) {
    $params['add'] = true;
-
-   echo "<div class='firstbloc'>";
-   echo "<a class='btn btn-primary' href='" . Toolbox::getItemTypeFormURL('PluginOneclickTemplate') . "'>";
-   echo "<i class='ti ti-plus'></i> " . __('Add Template', 'oneclick');
-   echo "</a>";
-   echo "</div>";
+   PluginOneclickView::display('template_list.html.twig', [
+      'can_create' => true,
+      'form_url'   => Toolbox::getItemTypeFormURL('PluginOneclickTemplate'),
+   ]);
 }
 
 Search::show('PluginOneclickTemplate', $params);

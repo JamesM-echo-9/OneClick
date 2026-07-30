@@ -127,42 +127,30 @@ class PluginOneclickAudit extends CommonDBTM {
          'LIMIT' => 100,
       ]);
 
-      echo "<div class='spaced'>";
-      echo "<table class='tab_cadre_fixe'>";
-      echo "<caption class='visually-hidden'>" . htmlspecialchars(self::getTypeName(Session::getPluralNumber()), ENT_QUOTES, 'UTF-8') . "</caption>";
-      echo "<tr>";
-      echo "<th scope='col'>" . __('Date') . "</th>";
-      echo "<th scope='col'>" . __('User') . "</th>";
-      echo "<th scope='col'>" . __('Action') . "</th>";
-      echo "<th scope='col'>" . __('Ticket') . "</th>";
-      echo "</tr>";
-
-      if (count($iterator) === 0) {
-         echo "<tr class='tab_bg_1'><td colspan='4' class='center'>" . __('No audit entries', 'oneclick') . "</td></tr>";
-      }
-
+      $rows = [];
       foreach ($iterator as $row) {
-         echo "<tr class='tab_bg_1'>";
-         echo "<td>" . htmlspecialchars((string) $row['date_creation'], ENT_QUOTES, 'UTF-8') . "</td>";
-         echo "<td>" . getUserName((int) $row['users_id']) . "</td>";
-         echo "<td>" . htmlspecialchars(self::getActionLabel($row['action']), ENT_QUOTES, 'UTF-8') . "</td>";
-         echo "<td>";
+         $item_url = null;
          if (in_array($row['action'], [self::ACTION_TICKET_CREATE, self::ACTION_CHANGE_CREATE], true)
              && (int) $row['items_id'] > 0) {
             if ($row['action'] === self::ACTION_CHANGE_CREATE) {
-               echo "<a href='" . Change::getFormURLWithID((int) $row['items_id']) . "'>";
+               $item_url = Change::getFormURLWithID((int) $row['items_id']);
             } else {
-               echo "<a href='" . Ticket::getFormURLWithID((int) $row['items_id']) . "'>";
+               $item_url = Ticket::getFormURLWithID((int) $row['items_id']);
             }
-            echo (int) $row['items_id'];
-            echo "</a>";
-         } else {
-            echo "-";
          }
-         echo "</td></tr>";
+         $rows[] = [
+            'date_creation' => (string) $row['date_creation'],
+            'user_name'     => getUserName((int) $row['users_id']),
+            'action_label'  => self::getActionLabel($row['action']),
+            'items_id'      => (int) $row['items_id'],
+            'item_url'      => $item_url,
+         ];
       }
 
-      echo "</table></div>";
+      PluginOneclickView::display('audit_tab.html.twig', [
+         'caption' => self::getTypeName(Session::getPluralNumber()),
+         'rows'    => $rows,
+      ]);
    }
 
    static function getActionLabel(string $action): string {

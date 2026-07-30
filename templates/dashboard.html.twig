@@ -1,0 +1,41 @@
+{# OneClick operator dashboard — Ticket + Change usable templates #}
+{% for section in sections %}
+<div class="spaced">
+   <table class="tab_cadre_fixe">
+      <caption>{{ section.caption }}</caption>
+      {% if no_groups %}
+         <tr class="tab_bg_1">
+            <td colspan="2" class="center">{{ __('You do not belong to any group.', 'oneclick') }}</td>
+         </tr>
+      {% elseif section.rows|length == 0 %}
+         <tr class="tab_bg_1">
+            <td colspan="2" class="center">{{ __('No templates assigned to your groups.', 'oneclick') }}</td>
+         </tr>
+      {% else %}
+         <tr>
+            <th scope="col">{{ __('Template', 'oneclick') }}</th>
+            <th scope="col">{{ __('Action') }}</th>
+         </tr>
+         {% for row in section.rows %}
+            <tr class="tab_bg_1">
+               <td>{{ row.name }}</td>
+               <td class="center">
+                  <form action="{{ section.create_url }}" method="post">
+                     <input type="hidden" name="template_id" value="{{ row.id }}">
+                     <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token }}">
+                     <button type="submit"
+                             name="create"
+                             value="1"
+                             class="btn btn-primary"
+                             title="{{ row.aria_label }}"
+                             aria-label="{{ row.aria_label }}">
+                        {{ section.button_label }}
+                     </button>
+                  </form>
+               </td>
+            </tr>
+         {% endfor %}
+      {% endif %}
+   </table>
+</div>
+{% endfor %}

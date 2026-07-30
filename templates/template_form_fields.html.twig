@@ -1,0 +1,94 @@
+{# Ticket template form field rows (inside CommonDBTM form table) #}
+<tr class="tab_bg_1">
+   <td colspan="4" class="center">
+      <button type="button" class="btn btn-sm" onclick="toggleViewMode('simple')" id="btn_simple">{{ __('Simple View') }}</button>
+      <button type="button" class="btn btn-sm" onclick="toggleViewMode('complex')" id="btn_complex">{{ __('Complex View') }}</button>
+      {{ view_mode_hidden|raw }}
+   </td>
+</tr>
+
+<tr class="tab_bg_1">
+   <td>{{ __('Template Name') }} *</td>
+   <td colspan="3">{{ name_input|raw }}</td>
+</tr>
+
+<tr class="tab_bg_1">
+   <td>{{ __('Entity') }} *</td>
+   <td>{{ entity_dropdown|raw }}</td>
+   <td>{{ __('Child entities') }}</td>
+   <td>{{ recursive_dropdown|raw }}</td>
+</tr>
+
+<tr class="tab_bg_1">
+   <td>{{ __('Active') }}</td>
+   <td colspan="3">{{ active_dropdown|raw }}</td>
+</tr>
+
+<tr class="tab_bg_1">
+   <td>{{ __('Category') }} *</td>
+   <td colspan="3">{{ category_dropdown|raw }}</td>
+</tr>
+
+<tr class="tab_bg_1">
+   <td>{{ __('Priority') }} *</td>
+   <td>{{ priority_dropdown|raw }}</td>
+   <td>{{ __('Duration') }}</td>
+   <td>
+      {{ __('Hours') }}&nbsp;{{ duration_hours|raw }}
+      &nbsp;&nbsp;{{ __('Minutes') }}&nbsp;{{ duration_minutes|raw }}
+   </td>
+</tr>
+
+<tr class="tab_bg_1">
+   <td>{{ __('Assigned to') }}</td>
+   <td>{{ user_dropdown|raw }}</td>
+   <td colspan="2"></td>
+</tr>
+
+<tr class="tab_bg_1">
+   <td>{{ __('Ticket Title') }} *</td>
+   <td colspan="3">{{ ticket_name_input|raw }}</td>
+</tr>
+
+<tr class="tab_bg_1">
+   <td>{{ __('Description') }} *</td>
+   <td colspan="3">{{ ticket_content|raw }}</td>
+</tr>
+
+<tr class="tab_bg_1 complex-field" style="display:none;">
+   <td>{{ __('Urgency') }}</td>
+   <td>{{ urgency_dropdown|raw }}</td>
+   <td>{{ __('Impact') }}</td>
+   <td>{{ impact_dropdown|raw }}</td>
+</tr>
+
+<tr class="tab_bg_1 complex-field" style="display:none;">
+   <td>{{ __('Type') }}</td>
+   <td>{{ type_dropdown|raw }}</td>
+   <td>{{ __('Status') }}</td>
+   <td>{{ status_dropdown|raw }}</td>
+</tr>
+
+<tr class="tab_bg_1 complex-field" style="display:none;">
+   <td>{{ __('Assigned Group') }}</td>
+   <td colspan="3">{{ group_dropdown|raw }}</td>
+</tr>
+
+<tr class="tab_bg_1 complex-field" style="display:none;">
+   <td>{{ __('Location') }}</td>
+   <td colspan="3">{{ location_dropdown|raw }}</td>
+</tr>
+
+<tr class="tab_bg_1">
+   <td colspan="4" class="center">
+      <button type="button" class="btn btn-primary" onclick="previewTemplate()">
+         <i class="ti ti-eye"></i> {{ __('Preview Ticket') }}
+      </button>
+   </td>
+</tr>
+
+<script>
+window.OneClickTicketPreview = {{ preview_labels|json_encode|raw }};
+window.OneClickTicketPreview.initialViewMode = {{ view_mode|json_encode|raw }};
+</script>
+<script src="{{ js_url }}"></script>

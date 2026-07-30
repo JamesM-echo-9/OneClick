@@ -1,0 +1,18 @@
+<div class="spaced">
+   <table class="tab_cadre_fixe">
+      <tr>
+         <th>{{ heading }}</th>
+      </tr>
+      {% if names|length == 0 %}
+         <tr>
+            <td class="center">{{ __('No item found') }}</td>
+         </tr>
+      {% else %}
+         {% for name in names %}
+            <tr>
+               <td>{{ name }}</td>
+            </tr>
+         {% endfor %}
+      {% endif %}
+   </table>
+</div>
