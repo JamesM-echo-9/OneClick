@@ -31,5 +31,10 @@
 
 include ('../../../inc/includes.php');
 
-Html::redirect('pluginoneclicktemplate.php?tab=changes');
-Html::footer();
+Session::checkLoginUser();
+
+if (!PluginOneclickTemplate::canAdminister()) {
+   Html::displayRightError();
+}
+
+Html::redirect('pluginoneclicktemplate.php');

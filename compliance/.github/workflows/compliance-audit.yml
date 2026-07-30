@@ -1,0 +1,39 @@
+name: Compliance Audit
+
+on:
+  pull_request:
+    branches: [main, master, develop]
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Compliance Audit (Bash)
+        run: |
+          chmod +x compliance/audit-project-compliance.sh
+          ./compliance/audit-project-compliance.sh . compliance-audit-report.md
+        shell: bash
+
+      - name: Upload Audit Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compliance-audit-report
+          path: compliance-audit-report.md
+
+      - name: Check for Gaps
+        run: |
+          if grep -q "FAIL" compliance-audit-report.md; then
+            echo "::error::Compliance audit found gaps. Review the report."
+            exit 1
+          fi
+          if grep -q "WARN" compliance-audit-report.md; then
+            echo "::warning::Compliance audit found risks. Review before merging."
+          fi
+          echo "::notice::Compliance audit passed."
+        shell: bash

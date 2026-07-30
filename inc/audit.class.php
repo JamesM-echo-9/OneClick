@@ -42,6 +42,10 @@ class PluginOneclickAudit extends CommonDBTM {
    public const ACTION_TEMPLATE_UPDATE = 'template_update';
    public const ACTION_TEMPLATE_DELETE = 'template_delete';
    public const ACTION_TICKET_CREATE   = 'ticket_create';
+   public const ACTION_CHANGE_TEMPLATE_ADD    = 'change_template_add';
+   public const ACTION_CHANGE_TEMPLATE_UPDATE = 'change_template_update';
+   public const ACTION_CHANGE_TEMPLATE_DELETE = 'change_template_delete';
+   public const ACTION_CHANGE_CREATE          = 'change_create';
 
    static function getTypeName($nb = 0) {
       return _n('OneClick audit', 'OneClick audits', $nb, 'oneclick');
@@ -143,8 +147,13 @@ class PluginOneclickAudit extends CommonDBTM {
          echo "<td>" . getUserName((int) $row['users_id']) . "</td>";
          echo "<td>" . htmlspecialchars(self::getActionLabel($row['action']), ENT_QUOTES, 'UTF-8') . "</td>";
          echo "<td>";
-         if ($row['action'] === self::ACTION_TICKET_CREATE && (int) $row['items_id'] > 0) {
-            echo "<a href='" . Ticket::getFormURLWithID((int) $row['items_id']) . "'>";
+         if (in_array($row['action'], [self::ACTION_TICKET_CREATE, self::ACTION_CHANGE_CREATE], true)
+             && (int) $row['items_id'] > 0) {
+            if ($row['action'] === self::ACTION_CHANGE_CREATE) {
+               echo "<a href='" . Change::getFormURLWithID((int) $row['items_id']) . "'>";
+            } else {
+               echo "<a href='" . Ticket::getFormURLWithID((int) $row['items_id']) . "'>";
+            }
             echo (int) $row['items_id'];
             echo "</a>";
          } else {
@@ -166,6 +175,14 @@ class PluginOneclickAudit extends CommonDBTM {
             return __('Template deleted', 'oneclick');
          case self::ACTION_TICKET_CREATE:
             return __('Ticket created from template', 'oneclick');
+         case self::ACTION_CHANGE_TEMPLATE_ADD:
+            return __('Change template created', 'oneclick');
+         case self::ACTION_CHANGE_TEMPLATE_UPDATE:
+            return __('Change template updated', 'oneclick');
+         case self::ACTION_CHANGE_TEMPLATE_DELETE:
+            return __('Change template deleted', 'oneclick');
+         case self::ACTION_CHANGE_CREATE:
+            return __('Change created from template', 'oneclick');
          default:
             return $action;
       }

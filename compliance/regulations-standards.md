@@ -107,4 +107,48 @@
 
 ---
 
+## Host Platform Requirements
+
+Requirements that apply when the project targets a specific host platform's marketplace or extension ecosystem.
+
+### GLPI Marketplace
+
+These requirements apply **in addition to** the above when the plugin is submitted to the
+[GLPI Marketplace](https://plugins.glpi-project.org).
+
+#### Coding Standards
+- **PHP-FIG PSR-12** — All PHP code must conform to PSR-12 coding style.
+- **GLPI coding standards** — Adhere to GLPI-specific conventions beyond PSR-12.
+- **phpcs validation** — Run `phpcs` on the entire codebase before submission; zero linting errors required.
+
+#### Database & Querying
+- **No raw SQL** — Raw SQL queries are strictly prohibited.
+- **GLPI ORM only** — Use `DBmysqlIterator`, `CommonDBTM` operations, and other GLPI framework ORM methods.
+- **GLPI 11+ restriction** — Starting with GLPI 11, bypassing the framework for raw queries is forbidden.
+
+#### Templating
+- **Twig required** — All UI rendering must use Twig templates. Inline HTML mixed into PHP files is not permitted.
+
+#### Access & Permission Controls
+- **Session checks** — Every file handling requests under `front/` and `ajax/` must explicitly enforce user session checks.
+- **Rights validation** — Use `Session::checkRight()` or equivalent to validate permissions on every entry point.
+
+#### Naming Conventions
+- **Directory name** — Lowercase, no spaces or special characters (e.g., `myplugin`).
+- **DB table prefix** — `glpi_plugin_myplugin_*`.
+- **Foreign key fields** — `plugin_myplugin_*_id`.
+
+#### Plugin Structure
+- **setup.php** — Must contain `plugin_version_myplugin()` (defining plugin attributes, author, version, GLPI version constraints) and `plugin_init_myplugin()` (registering hooks and classes).
+- **hook.php** — Must implement hooks, installation (`plugin_myplugin_install`), and uninstallation (`plugin_myplugin_uninstall`) logic.
+- **myplugin.xml** — XML metadata file with plugin descriptions, authors, tags, and release/version specs.
+- **Clean uninstall** — Uninstallation must cleanly drop custom plugin tables and remove configuration artifacts; no orphaned data.
+
+#### Release Infrastructure
+- **Public archive** — Releases must be accessible via direct HTTP/HTTPS download links (GitHub Releases `.tar.gz` or `.zip`).
+- **XML descriptor** — Maintain a publicly accessible `myplugin.xml` file online.
+- **Version constraints** — Define GLPI version compatibility in the XML using Composer-style syntax (e.g., `<compatibility>~10.0.0</compatibility>` or `^11.0`).
+
+---
+
 *This document is a living reference. Review and update quarterly or when regulations change.*

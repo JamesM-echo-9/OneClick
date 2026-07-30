@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+#
+# Pre-commit hook — runs a lightweight compliance audit before each commit.
+# Intended to catch missing COMPLIANCE.md updates early.
+#
+# Install: ln -s ../../compliance/hooks/pre-commit .git/hooks/pre-commit
+# (or copy this file to .git/hooks/pre-commit)
+#
+set -euo pipefail
+
+# Only run if the compliance folder exists alongside the hook
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+COMPLIANCE_DIR="$(cd "$SCRIPT_DIR/../../compliance" 2>/dev/null && pwd || true)"
+
+if [[ -z "$COMPLIANCE_DIR" || ! -f "$COMPLIANCE_DIR/audit-project-compliance.sh" ]]; then
+    exit 0  # compliance folder not present — skip
+fi
+
+# Only run if COMPLIANCE.md exists in the project root
+PROJECT_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+if [[ -z "$PROJECT_ROOT" ]]; then
+    exit 0
+fi
+
+if [[ ! -f "$PROJECT_ROOT/COMPLIANCE.md" ]]; then
+    echo "⚠  COMPLIANCE.md not found. Run compliance setup first."
+    echo "   See compliance/instructions.md"
+    exit 1
+fi
+
+# Quick check: do all committed requirements have a tag?
+# This is a lightweight check — run the full audit script for a thorough pass.
+REPORT=$(mktemp)
+"$COMPLIANCE_DIR/audit-project-compliance.sh" "$PROJECT_ROOT" "$REPORT" 2>/dev/null || true
+
+if grep -q "FAIL" "$REPORT" 2>/dev/null; then
+    echo "⚠  Compliance gaps found — review $REPORT before committing."
+    echo "   Run: ./compliance/audit-project-compliance.sh ."
+    rm -f "$REPORT"
+    exit 1
+fi
+
+rm -f "$REPORT"
+exit 0

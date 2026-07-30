@@ -37,7 +37,7 @@
 function plugin_oneclick_install() {
    global $DB;
 
-   $migration = new Migration(102);
+   $migration = new Migration(103);
 
    // Create tables
    if (!$DB->tableExists('glpi_plugin_oneclick_templates')) {
@@ -71,6 +71,41 @@ function plugin_oneclick_install() {
          `groups_id` int unsigned NOT NULL,
          PRIMARY KEY (`id`),
          KEY `plugin_oneclick_templates_id` (`plugin_oneclick_templates_id`),
+         KEY `groups_id` (`groups_id`)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
+      $migration->addPostQuery($query);
+   }
+
+   if (!$DB->tableExists('glpi_plugin_oneclick_changetemplates')) {
+      $query = "CREATE TABLE `glpi_plugin_oneclick_changetemplates` (
+         `id` int unsigned NOT NULL AUTO_INCREMENT,
+         `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+         `content` text COLLATE utf8mb4_unicode_ci,
+         `entities_id` int unsigned NOT NULL DEFAULT 0,
+         `is_recursive` tinyint NOT NULL DEFAULT 0,
+         `is_active` tinyint NOT NULL DEFAULT 1,
+         `users_id` int unsigned NOT NULL,
+         `date_mod` timestamp NULL DEFAULT NULL,
+         PRIMARY KEY (`id`),
+         KEY `entities_id` (`entities_id`),
+         KEY `is_active` (`is_active`)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
+      $migration->addPostQuery($query);
+   } else {
+      $migration->addField('glpi_plugin_oneclick_changetemplates', 'entities_id', 'int unsigned NOT NULL DEFAULT 0', ['after' => 'content']);
+      $migration->addField('glpi_plugin_oneclick_changetemplates', 'is_recursive', 'tinyint NOT NULL DEFAULT 0', ['after' => 'entities_id']);
+      $migration->addField('glpi_plugin_oneclick_changetemplates', 'is_active', 'bool', ['value' => 1]);
+      $migration->addKey('glpi_plugin_oneclick_changetemplates', 'entities_id');
+      $migration->addKey('glpi_plugin_oneclick_changetemplates', 'is_active');
+   }
+
+   if (!$DB->tableExists('glpi_plugin_oneclick_changetemplategroups')) {
+      $query = "CREATE TABLE `glpi_plugin_oneclick_changetemplategroups` (
+         `id` int unsigned NOT NULL AUTO_INCREMENT,
+         `plugin_oneclick_changetemplates_id` int unsigned NOT NULL,
+         `groups_id` int unsigned NOT NULL,
+         PRIMARY KEY (`id`),
+         KEY `plugin_oneclick_changetemplates_id` (`plugin_oneclick_changetemplates_id`),
          KEY `groups_id` (`groups_id`)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
       $migration->addPostQuery($query);
@@ -193,6 +228,8 @@ function plugin_oneclick_uninstall() {
    $tables = [
       'glpi_plugin_oneclick_templates',
       'glpi_plugin_oneclick_templates_groups',
+      'glpi_plugin_oneclick_changetemplates',
+      'glpi_plugin_oneclick_changetemplategroups',
       'glpi_plugin_oneclick_profiles',
       'glpi_plugin_oneclick_audits',
    ];

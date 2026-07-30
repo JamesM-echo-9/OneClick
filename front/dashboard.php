@@ -44,20 +44,33 @@ Html::header(
    'PluginOneclickDashboard'
 );
 
-echo "<div class='spaced'>";
-echo "<table class='tab_cadre_fixe'>";
-echo "<caption>" . __('Available OneClick Templates', 'oneclick') . "</caption>";
-
 $groups = array_values($_SESSION['glpigroups'] ?? []);
 
-if ($groups === []) {
-   echo "<tr class='tab_bg_1'><td colspan='2' class='center'>";
-   echo __('You do not belong to any group.', 'oneclick');
-   echo "</td></tr>";
-} else {
-   $iterator = PluginOneclickTemplate::getUsableTemplates();
+/**
+ * Render a usable-template table (Ticket or Change).
+ *
+ * @param string $caption
+ * @param iterable $iterator
+ * @param string $create_script Relative front script name
+ * @param string $button_label
+ * @param string $aria_format sprintf format with %s = template name
+ */
+$render_template_table = static function (
+   string $caption,
+   $iterator,
+   string $create_script,
+   string $button_label,
+   string $aria_format
+) use ($groups): void {
+   echo "<div class='spaced'>";
+   echo "<table class='tab_cadre_fixe'>";
+   echo "<caption>" . htmlspecialchars($caption, ENT_QUOTES, 'UTF-8') . "</caption>";
 
-   if (count($iterator) === 0) {
+   if ($groups === []) {
+      echo "<tr class='tab_bg_1'><td colspan='2' class='center'>";
+      echo __('You do not belong to any group.', 'oneclick');
+      echo "</td></tr>";
+   } elseif (count($iterator) === 0) {
       echo "<tr class='tab_bg_1'><td colspan='2' class='center'>";
       echo __('No templates assigned to your groups.', 'oneclick');
       echo "</td></tr>";
@@ -69,28 +82,41 @@ if ($groups === []) {
 
       foreach ($iterator as $data) {
          $name = (string) $data['name'];
-         $label = sprintf(
-            __('Create ticket from template %s', 'oneclick'),
-            $name
-         );
+         $label = sprintf($aria_format, $name);
 
          echo "<tr class='tab_bg_1'>";
          echo "<td>" . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . "</td>";
          echo "<td class='center'>";
-         echo "<form action='" . htmlspecialchars(Plugin::getWebDir('oneclick') . '/front/create.php', ENT_QUOTES, 'UTF-8') . "' method='post'>";
+         echo "<form action='" . htmlspecialchars(Plugin::getWebDir('oneclick') . '/front/' . $create_script, ENT_QUOTES, 'UTF-8') . "' method='post'>";
          echo Html::hidden('template_id', ['value' => (int) $data['id']]);
          echo "<button type='submit' name='create' value='1' class='btn btn-primary'";
          echo " title='" . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . "'";
          echo " aria-label='" . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . "'>";
-         echo htmlspecialchars(__('Create Ticket', 'oneclick'), ENT_QUOTES, 'UTF-8');
+         echo htmlspecialchars($button_label, ENT_QUOTES, 'UTF-8');
          echo "</button>";
          Html::closeForm();
          echo "</td></tr>";
       }
    }
-}
 
-echo "</table>";
-echo "</div>";
+   echo "</table>";
+   echo "</div>";
+};
+
+$render_template_table(
+   __('Available Ticket Templates', 'oneclick'),
+   PluginOneclickTemplate::getUsableTemplates(),
+   'create.php',
+   __('Create Ticket', 'oneclick'),
+   __('Create ticket from template %s', 'oneclick')
+);
+
+$render_template_table(
+   __('Available Change Templates', 'oneclick'),
+   PluginOneclickChangeTemplate::getUsableTemplates(),
+   'createchange.php',
+   __('Create Change', 'oneclick'),
+   __('Create change from template %s', 'oneclick')
+);
 
 Html::footer();

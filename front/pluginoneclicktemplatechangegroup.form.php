@@ -31,6 +31,12 @@
 
 include ('../../../inc/includes.php');
 
+Session::checkLoginUser();
+
+if (!PluginOneclickTemplate::canAdminister()) {
+   Html::displayRightError();
+}
+
 $template_group = new PluginOneclickChangeTemplateGroup();
 
 if (isset($_POST["add"])) {
@@ -40,11 +46,11 @@ if (isset($_POST["add"])) {
    }
 }
 
-if (isset($_POST["delete"])) {
-   $template_group->check($_POST["id"], DELETE);
-   if ($template_group->delete($_POST)) {
-      Html::back();
-   }
+if (isset($_POST["delete"]) || isset($_POST["purge"])) {
+   $id = (int) ($_POST["id"] ?? 0);
+   $template_group->check($id, isset($_POST["purge"]) ? PURGE : DELETE);
+   $template_group->delete($_POST, isset($_POST["purge"]) ? 1 : 0);
+   Html::back();
 }
 
 Html::back();

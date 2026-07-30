@@ -33,6 +33,10 @@ if (!defined('GLPI_ROOT')) {
    die("Sorry. You can't access this file directly");
 }
 
+if (!class_exists('PluginOneclickRights', false)) {
+   require_once __DIR__ . '/rights.class.php';
+}
+
 class PluginOneclickChangeTemplate extends CommonDBTM
 {
 
@@ -141,27 +145,112 @@ class PluginOneclickChangeTemplate extends CommonDBTM
 
    static function canView(): bool
    {
-      return self::hasRight(1) || self::hasRight(2);
+      // Change template itemtype is admin-managed; operators use the dashboard only.
+      return PluginOneclickTemplate::canAdminister();
    }
 
    static function canCreate(): bool
    {
-      return self::hasRight(2);
+      return PluginOneclickTemplate::canAdminister();
    }
 
    static function canUpdate(): bool
    {
-      return self::hasRight(2);
+      return PluginOneclickTemplate::canAdminister();
    }
 
    static function canDelete(): bool
    {
-      return self::hasRight(2);
+      return PluginOneclickTemplate::canAdminister();
    }
 
    static function canPurge(): bool
    {
-      return self::hasRight(2);
+      return PluginOneclickTemplate::canAdminister();
+   }
+
+   /**
+    * Whether the current user may create a Change from this template.
+    */
+   static function canCurrentUserUseTemplate(int $templates_id): bool
+   {
+      $groups = array_values($_SESSION['glpigroups'] ?? []);
+      if (!PluginOneclickRights::mayAttemptCreate(
+         PluginOneclickTemplate::getProfileRights(),
+         $templates_id,
+         $groups
+      )) {
+         return false;
+      }
+
+      global $DB;
+      $where = [
+         't.id'         => $templates_id,
+         't.is_active'  => 1,
+         'tg.groups_id' => $groups,
+      ];
+      $entity_crit = getEntitiesRestrictCriteria('t', 'entities_id', '', true);
+      if (!empty($entity_crit)) {
+         $where[] = $entity_crit;
+      }
+
+      $iterator = $DB->request([
+         'SELECT' => 't.id',
+         'FROM'   => 'glpi_plugin_oneclick_changetemplates AS t',
+         'INNER JOIN' => [
+            'glpi_plugin_oneclick_changetemplategroups AS tg' => [
+               'ON' => [
+                  'tg' => 'plugin_oneclick_changetemplates_id',
+                  't'  => 'id',
+               ],
+            ],
+         ],
+         'WHERE' => $where,
+         'LIMIT' => 1,
+      ]);
+
+      return count($iterator) > 0;
+   }
+
+   /**
+    * Active Change templates assigned to the current user's groups and visible in entity.
+    */
+   static function getUsableTemplates()
+   {
+      global $DB;
+
+      $groups = array_values($_SESSION['glpigroups'] ?? []);
+      if ($groups === []) {
+         return $DB->request([
+            'FROM'  => 'glpi_plugin_oneclick_changetemplates',
+            'WHERE' => ['id' => -1],
+         ]);
+      }
+
+      $where = [
+         'tg.groups_id' => $groups,
+         't.is_active'  => 1,
+      ];
+      $entity_crit = getEntitiesRestrictCriteria('t', 'entities_id', '', true);
+      if (!empty($entity_crit)) {
+         $where[] = $entity_crit;
+      }
+
+      return $DB->request([
+         'SELECT'   => ['t.id', 't.name'],
+         'DISTINCT' => true,
+         'FROM'     => 'glpi_plugin_oneclick_changetemplates AS t',
+         'INNER JOIN' => [
+            'glpi_plugin_oneclick_changetemplategroups AS tg' => [
+               'ON' => [
+                  'tg' => 'plugin_oneclick_changetemplates_id',
+                  't'  => 'id',
+               ],
+            ],
+         ],
+         'WHERE' => $where,
+         'ORDER' => 't.name',
+      ]);
    }
 
    function getSpecificMassiveActions($checkitem = null): array
@@ -261,6 +350,26 @@ class PluginOneclickChangeTemplate extends CommonDBTM
       return $this->prepareInputForAdd($input);
    }
 
+   function post_addItem()
+   {
+      PluginOneclickAudit::logEvent(PluginOneclickAudit::ACTION_CHANGE_TEMPLATE_ADD, (int) $this->fields['id']);
+   }
+
+   function post_updateItem($history = true)
+   {
+      PluginOneclickAudit::logEvent(PluginOneclickAudit::ACTION_CHANGE_TEMPLATE_UPDATE, (int) $this->fields['id']);
+   }
+
+   function post_deleteItem()
+   {
+      PluginOneclickAudit::logEvent(PluginOneclickAudit::ACTION_CHANGE_TEMPLATE_DELETE, (int) $this->fields['id']);
+   }
+
+   function post_purgeItem()
+   {
+      PluginOneclickAudit::logEvent(PluginOneclickAudit::ACTION_CHANGE_TEMPLATE_DELETE, (int) $this->fields['id']);
+   }
+
    static function showGroupTemplates(Group $group)
    {
       global $DB;
@@ -284,7 +393,7 @@ class PluginOneclickChangeTemplate extends CommonDBTM
       ]);
 
       foreach ($iterator as $data) {
-         echo "<tr><td>" . $data['name'] . "</td></tr>";
+         echo "<tr><td>" . htmlspecialchars($data['name'], ENT_QUOTES, 'UTF-8') . "</td></tr>";
       }
       echo "</table></div>";
    }
@@ -296,16 +405,6 @@ class PluginOneclickChangeTemplate extends CommonDBTM
    {
       $ID = (int) $ID;
       $this->initForm($ID, $options);
-
-      // DB Migration Check (Auto-add is_active column)
-      global $DB;
-      if (!$DB->fieldExists($this->getTable(), 'is_active')) {
-         try {
-            $DB->query("ALTER TABLE `" . $this->getTable() . "` ADD `is_active` TINYINT NOT NULL DEFAULT '1'");
-         } catch (\Exception $e) {
-            // Ignore errors (e.g. duplicate column if cache was stale)
-         }
-      }
 
       // Decode existing content if editing
       $content_data = [];

@@ -1,6 +1,6 @@
 # OneClick Plugin for GLPI
 
-Compliance Context: Plugin for GLPI 11+
+Compliance Context: Plugin for GLPI 11+ (GLPI Marketplace)
 
 ## Overview
 The OneClick plugin enables rapid ticket creation through pre-defined templates. Designed for helpdesk operators, it allows one-click ticket logging with prepopulated data, reducing the time needed to document common incidents.
@@ -320,8 +320,8 @@ When reporting issues, include:
 - Escalade/Behaviors plugin compatibility
 
 ## License
-GPLv3+
+**GPLv3+** — confirmed for GLPI Marketplace distribution (2026-07-30). See [`LICENSE`](LICENSE).
 
 ## Credits
-Developed for GLPI v11.0.4
-See also [COMPLIANCE.md](COMPLIANCE.md) and [CHANGELOG.md](CHANGELOG.md).
+Developed for GLPI v11.0.4  
+See also [COMPLIANCE.md](COMPLIANCE.md), [CHANGELOG.md](CHANGELOG.md), and [Stage2.md](Stage2.md) (marketplace readiness).

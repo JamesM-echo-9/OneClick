@@ -5,6 +5,22 @@ All notable changes to the OneClick plugin will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.2] - 2026-07-30
+
+### Security
+- Harden Change create/admin fronts (Operator/Admin, group, entity, active, Change CREATE)
+- Register Change template classes; create Change tables on install/update
+- Remove runtime `ALTER` from Change template form
+
+### Added
+- Operator dashboard lists usable Change templates alongside Tickets
+- Audit events for Change template CRUD and Change create
+- COMPLIANCE.md GLPI Marketplace section; marketplace declared in README
+- GPLv3+ confirmed for marketplace distribution
+
+### Changed
+- Plugin version 1.1.2
+
 ## [1.1.1] - 2026-07-30
 
 ### Fixed

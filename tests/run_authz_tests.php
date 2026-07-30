@@ -64,6 +64,16 @@ oneclick_assert(
    'admin may attempt create'
 );
 
+// Same gate applies to Change templates (shared rights helper).
+oneclick_assert(
+   PluginOneclickRights::mayAttemptCreate($op, 42, [5]) === true,
+   'operator may attempt change create with groups'
+);
+oneclick_assert(
+   PluginOneclickRights::mayAttemptCreate(0, 42, [5]) === false,
+   'no rights cannot attempt change create'
+);
+
 if ($failed > 0) {
    echo "\n$failed test(s) failed.\n";
    exit(1);

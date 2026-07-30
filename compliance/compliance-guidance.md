@@ -16,6 +16,11 @@ application (e.g., GLPI plugin, TopDesk extension, WordPress plugin).
 for requirements the host already fulfils. The plugin is responsible only for the
 behaviour and data it introduces.
 
+**Marketplace note**: If the plugin targets a host's marketplace (e.g., GLPI Marketplace,
+WordPress Plugin Directory), additional requirements in `regulations-standards.md` §Host
+Platform Requirements apply. The AI must check whether a marketplace target is declared
+and enforce those requirements as `[OWN]` — they cannot be adopted or waived.
+
 ### Context B: Standalone Application
 The development is a self-contained application, service, or tool with its own
 authentication, data storage, UI, and deployment.
@@ -150,11 +155,13 @@ When the AI encounters a code change or new feature, it must follow this process
 
 ## 7. Common Host References
 
-| Host | Version Check | Authentication | Session | Database | UI Framework | Accessibility |
-|------|---------------|----------------|---------|----------|--------------|---------------|
-| GLPI | v10+ | Built-in / LDAP / SSO | PHP sessions / API tokens | MariaDB/MySQL | GLPI HTML + Twig | WCAG 2.1 AA target |
-| TopDesk | SaaS / On-prem | TopDesk login | JWT / SSO | Proprietary | TopDesk UI toolkit | WCAG 2.1 AA target |
-| WordPress | 6.x+ | wp_authenticate | WP cookies / nonces | MySQL | WP admin theme + Block Editor | WP admin targets WCAG 2.0 AA |
+| Host | Version Check | Authentication | Session | Database | UI Framework | Accessibility | Marketplace |
+|------|---------------|----------------|---------|----------|--------------|---------------|-------------|
+| GLPI | v10+ | Built-in / LDAP / SSO | PHP sessions / API tokens | MariaDB/MySQL | Twig (required) | WCAG 2.1 AA target | [GLPI Marketplace](https://plugins.glpi-project.org) — extra requirements apply (see regulations-standards.md §GLPI Marketplace) |
+| TopDesk | SaaS / On-prem | TopDesk login | JWT / SSO | Proprietary | TopDesk UI toolkit | WCAG 2.1 AA target | Vendor-specific; check TopDesk extension guidelines |
+| WordPress | 6.x+ | wp_authenticate | WP cookies / nonces | MySQL | WP admin theme + Block Editor | WP admin targets WCAG 2.0 AA | [WordPress Plugin Directory](https://wordpress.org/plugins) — WordPress-specific requirements apply |
+
+When a plugin targets a host's **marketplace**, the marketplace requirements supersede or augment the general `[ADOPT]` defaults. Always consult `regulations-standards.md` §Host Platform Requirements for the target marketplace.
 
 ---
 

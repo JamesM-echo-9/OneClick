@@ -31,60 +31,78 @@
 
 include('../../../inc/includes.php');
 
-global $CFG_GLPI;
+Session::checkLoginUser();
+
+if (!PluginOneclickTemplate::canOperate()) {
+   Html::displayRightError();
+}
 
 if (!isset($_POST['template_id'])) {
-    Html::back();
+   Html::back();
 }
 
-$template_id = $_POST['template_id'];
+$template_id = (int) $_POST['template_id'];
+
+if (!PluginOneclickChangeTemplate::canCurrentUserUseTemplate($template_id)) {
+   Session::addMessageAfterRedirect(
+      __('You are not allowed to use this template', 'oneclick'),
+      false,
+      ERROR
+   );
+   Html::back();
+}
+
+if (!Session::haveRight(Change::$rightname, CREATE)) {
+   Html::displayRightError();
+}
+
 $template = new PluginOneclickChangeTemplate();
-
 if (!$template->getFromDB($template_id)) {
-    Session::addMessageAfterRedirect(__('Template not found', 'oneclick'), false, ERROR);
-    Html::back();
+   Session::addMessageAfterRedirect(__('Template not found', 'oneclick'), false, ERROR);
+   Html::back();
 }
 
-// Decode template content
 $content = $template->fields['content'];
 $changeData = json_decode($content, true);
 
 if ($changeData === null || empty($changeData)) {
-    Session::addMessageAfterRedirect(__('Invalid template content', 'oneclick'), false, ERROR);
-    Html::back();
+   Session::addMessageAfterRedirect(__('Invalid template content', 'oneclick'), false, ERROR);
+   Html::back();
 }
 
 // Use template's entity (or current if not set)
 if (!empty($template->fields['entities_id'])) {
-    $changeData['entities_id'] = $template->fields['entities_id'];
-    $changeData['is_recursive'] = $template->fields['is_recursive'];
+   $changeData['entities_id'] = $template->fields['entities_id'];
+   $changeData['is_recursive'] = $template->fields['is_recursive'];
 } else {
-    $changeData['entities_id'] = $_SESSION['glpiactive_entity'];
+   $changeData['entities_id'] = $_SESSION['glpiactive_entity'];
 }
 
 // Set requester to current user
 $changeData['_users_id_requester'] = Session::getLoginUserID();
 
-// Set default status if not specified (ACCEPTED for standard changes - v1.1.1)
+// Default ACCEPTED for standard/quick change logging (product intent).
 if (!isset($changeData['status'])) {
-    $changeData['status'] = Change::ACCEPTED;
+   $changeData['status'] = Change::ACCEPTED;
 }
 
-// Handle duration / actiontime
+// Template stores actiontime in minutes; Change expects seconds.
 if (isset($changeData['actiontime']) && $changeData['actiontime'] > 0) {
-    // GLPI 'actiontime' field is in seconds.
-    // Our template stores it in minutes from Dropdown::showNumber
-    $changeData['actiontime'] = $changeData['actiontime'] * 60;
+   $changeData['actiontime'] = $changeData['actiontime'] * 60;
 }
 
-// Add change
 $change = new Change();
 $newID = $change->add($changeData);
 
 if ($newID) {
-    Session::addMessageAfterRedirect(__('Change created successfully', 'oneclick'), true);
-    Html::redirect(Change::getFormURLWithID($newID));
-} else {
-    Session::addMessageAfterRedirect(__('Error creating change', 'oneclick'), false, ERROR);
-    Html::back();
+   PluginOneclickAudit::logEvent(
+      PluginOneclickAudit::ACTION_CHANGE_CREATE,
+      $template_id,
+      (int) $newID
+   );
+   Session::addMessageAfterRedirect(__('Change created successfully', 'oneclick'), true);
+   Html::redirect(Change::getFormURLWithID($newID));
 }
+
+Session::addMessageAfterRedirect(__('Error creating change', 'oneclick'), false, ERROR);
+Html::back();

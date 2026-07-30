@@ -29,7 +29,7 @@
  * -------------------------------------------------------------------------
  */
 
-define('PLUGIN_ONECLICK_VERSION', '1.1.1');
+define('PLUGIN_ONECLICK_VERSION', '1.1.2');
 
 /**
  * Init the hooks of the OneClick plugin
@@ -52,9 +52,11 @@ function plugin_init_oneclick() {
 
       // Classes (needed before menu right checks)
       Plugin::registerClass('PluginOneclickTemplate', ['addtabon' => 'Group']);
+      Plugin::registerClass('PluginOneclickChangeTemplate', ['addtabon' => 'Group']);
       Plugin::registerClass('PluginOneclickProfile', ['addtabon' => 'Profile']);
       Plugin::registerClass('PluginOneclickDashboard');
       Plugin::registerClass('PluginOneclickTemplateGroup', ['addtabon' => 'PluginOneclickTemplate']);
+      Plugin::registerClass('PluginOneclickChangeTemplateGroup', ['addtabon' => 'PluginOneclickChangeTemplate']);
       Plugin::registerClass('PluginOneclickAudit', ['addtabon' => 'PluginOneclickTemplate']);
 
       // Assistance dashboard (operators); Administration list (admins)

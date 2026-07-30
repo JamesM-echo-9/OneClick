@@ -31,6 +31,12 @@
 
 include ('../../../inc/includes.php');
 
+Session::checkLoginUser();
+
+if (!PluginOneclickTemplate::canAdminister()) {
+   Html::displayRightError();
+}
+
 $template = new PluginOneclickChangeTemplate();
 
 // Save POST data to session for persistence across AJAX tab reloads
@@ -56,7 +62,12 @@ if (isset($_POST["add"])) {
    unset($_SESSION['plugin_oneclick_change_dump']);
    Html::redirect($template->getSearchURL());
 } else {
-   Html::header(__('OneClick Admin', 'oneclick'), $_SERVER['PHP_SELF'], "admin", "oneclick", "template");
+   Html::header(
+      __('OneClick Change Templates', 'oneclick'),
+      $_SERVER['PHP_SELF'],
+      'admin',
+      'PluginOneclickTemplate'
+   );
    $template->display(['id' => $_POST["id"] ?? $_GET["id"] ?? 0]);
    Html::footer();
 }

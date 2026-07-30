@@ -1,21 +1,25 @@
 # OneClick — Compliance Matrix
 
-**Compliance Context:** Plugin for GLPI 11+  
+**Compliance Context:** Plugin for GLPI 11+ (GLPI Marketplace)  
 **Host:** GLPI (https://glpi-project.org)  
-**Plugin version:** 1.1.1  
+**Marketplace target:** [GLPI Marketplace](https://plugins.glpi-project.org)  
+**License:** GPLv3+ (confirmed 2026-07-30 for marketplace distribution)  
+**Plugin version:** 1.1.2  
 **Saved:** 2026-07-30  
 
 Tag meanings follow [compliance/compliance-guidance.md](compliance/compliance-guidance.md):
 `[OWN]` implement in plugin · `[ADOPT]` rely on host/org · `[N/A]` not applicable (with reason).
 
+Marketplace requirements are **`[OWN]`** and cannot be waived ([compliance-guidance.md](compliance/compliance-guidance.md) §1).
+
 ## Purpose of processing (plugin-owned)
 
 | Data | Purpose | Notes |
 |------|---------|--------|
-| Template definition (`name`, JSON `content`, entity, active, author `users_id`) | Let admins define reusable ticket presets | Configuration; `users_id` is template author |
-| Template↔group links | Restrict which operators may use a template | Org group membership from GLPI |
+| Template definition (`name`, JSON `content`, entity, active, author `users_id`) | Let admins define reusable ticket/change presets | Configuration; `users_id` is template author |
+| Template↔group links | Restrict which operators may use a template | Ticket + Change group tables; org group membership from GLPI |
 | Profile rights bits | Operator vs Admin access to plugin features | Stored in `glpi_plugin_oneclick_profiles` |
-| Tickets created via OneClick | Helpdesk incident/request logging | Created in GLPI `Ticket`; retention/history **`[ADOPT]`** GLPI |
+| Tickets / Changes created via OneClick | Helpdesk logging | Created in GLPI `Ticket` / `Change`; retention/history **`[ADOPT]`** GLPI |
 | Audit events | Trace who changed templates / created tickets from templates | `glpi_plugin_oneclick_audits`: user, action, template id, ticket id only |
 
 Default ticket status when unset in template: **CLOSED** (intentional quick logging of already-handled work).
@@ -96,7 +100,7 @@ Default ticket status when unset in template: **CLOSED** (intentional quick logg
 | Static analysis | [ADOPT] / [OWN] | Prefer org SAST; plugin-owned review on authz paths. |
 | Documentation | [OWN] | README, INSTALL, admin/operator guides, this matrix, Stage1.md. |
 | Code review | [ADOPT] | Org process. |
-| Semantic versioning / CHANGELOG | [OWN] | See CHANGELOG.md; plugin version 1.1.0. |
+| Semantic versioning / CHANGELOG | [OWN] | See CHANGELOG.md; plugin version 1.1.2. |
 
 ## DevOps & CI/CD
 
@@ -121,8 +125,32 @@ Default ticket status when unset in template: **CLOSED** (intentional quick logg
 | Green coding | [OWN] | Simple queries; no heavy client assets. |
 | Sustainable hosting | [ADOPT] | Org. |
 | Git conventions / branch protection / no secrets | [ADOPT] / [OWN] | Org git process; no secrets in plugin tree. |
-| License compliance | [OWN] | GPLv3+ (aligned LICENSE + headers + README). |
+| License compliance | [OWN] | GPLv3+ confirmed for marketplace; LICENSE + headers + README aligned. |
 | Export controls | [N/A] | No cryptography beyond host TLS. |
+
+---
+
+## Host Platform Requirements — GLPI Marketplace
+
+See [regulations-standards.md](compliance/regulations-standards.md) §GLPI Marketplace. Status reflects Stage 2 progress.
+
+| Requirement | Tag | Notes |
+|-------------|-----|-------|
+| PHP-FIG PSR-12 coding standards | [OWN] | Target; phpcs gate planned Stage 2 Wave D (not yet zero-error). |
+| GLPI coding standards | [OWN] | Follow GLPI plugin conventions; full pass in Wave D. |
+| phpcs zero linting errors | [OWN] | **Gap** — tooling/CI in Stage 2 Wave D. |
+| No raw SQL (ORM only) | [OWN] | Install still uses `Migration::addPostQuery` CREATE TABLE strings; runtime DDL removed from Change forms in 1.1.2. Further ORM cleanup Wave D. |
+| Twig templating | [OWN] | **Gap / blocker** — UI still PHP `echo`; Twig migration Stage 2 Wave C. |
+| Session checks on front/ajax | [OWN] | Ticket + Change fronts require login (1.1.2). |
+| Rights validation on all entry points | [OWN] | Ticket hardened Stage 1; Change create/admin hardened 1.1.2. |
+| setup.php (plugin_version + plugin_init) | [OWN] | Present; registers Ticket + Change classes (1.1.2). |
+| hook.php (install/uninstall) | [OWN] | Present; Change tables + audits + Super-Admin rights (1.1.2). |
+| myplugin.xml metadata file | [OWN] | `manifest.xml` present; Composer-style constraints / public descriptor Stage 2 Wave E. |
+| Clean uninstall (no orphaned data) | [OWN] | Drops plugin tables including Change + audits; verify on preprod Wave E. |
+| Naming conventions (dir, tables, FKs) | [OWN] | Key `oneclick`; tables `glpi_plugin_oneclick_*`; dir must be lowercase `oneclick`. |
+| Public release archive | [OWN] | GitHub Releases workflow exists; fix packaging root Stage 2 Wave E. |
+| Public XML descriptor | [OWN] | **Gap** — publish stable XML URL Wave E. |
+| Version constraints in XML | [OWN] | Currently min GLPI 11.0.0; move to Composer-style `^11.0` Wave E. |
 
 ---
 
@@ -133,5 +161,5 @@ Default ticket status when unset in template: **CLOSED** (intentional quick logg
 | Authentication / session | GLPI 11+ login (local/LDAP/SSO); plugin uses `Session` and GLPI CSRF-compliant forms. |
 | Database / encryption at rest | GLPI MariaDB/MySQL datastore and host disk encryption policy. |
 | TLS | Host web server terminating HTTPS for GLPI. |
-| Ticket CRUD, history, retention | Core `Ticket` itemtype; OneClick only calls `Ticket::add` after plugin authz. |
-| UI theme / base a11y | GLPI Tabler/Bootstrap theme selected by user/admin. |
+| Ticket / Change CRUD, history, retention | Core `Ticket` / `Change` itemtypes; OneClick calls `::add` only after plugin authz. |
+| UI theme / base a11y | GLPI Tabler/Bootstrap theme selected by user/admin (until Twig migration still PHP chrome). |
