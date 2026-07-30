@@ -1,19 +1,18 @@
 # OneClick Plugin for GLPI
 
+Compliance Context: Plugin for GLPI 11+
+
 ## Overview
 The OneClick plugin enables rapid ticket creation through pre-defined templates. Designed for helpdesk operators, it allows one-click ticket logging with prepopulated data, reducing the time needed to document common incidents.
 
 ## Features
-- **Ticket & Change Templates**: Create reusable templates for both Tickets and Changes with predefined fields
-- **Premium Dashboard**: Modern glassmorphism UI with dynamic gradients and smooth animations
-- **Real-Time Search**: Instantly filter templates on the dashboard with a responsive search bar
-- **High-End Previews**: Glassmorphism preview modals for reviewing ticket/change details before creation
-- **Tabbed Dashboard**: Separate "Ticket Templates" and "Change Templates" tabs for clear organization
+- **Template Management**: Create reusable ticket templates with predefined fields
+- **Simple/Complex Views**: Toggle between basic and advanced template configuration
+- **Preview Feature**: See how tickets will look before saving templates
 - **Multi-Entity Support**: Assign templates to specific entities or all entities
 - **Group-Based Access**: Control template visibility by group membership
-- **Role-Based Permissions**: Separate Admin and Operator rights (automatically granted to Super-Admin)
-- **Standard Change Fields**: Full support for GLPI Change fields (Impact Analysis, Control List, Deployment Plan, Backup Plan, Checklist)
-- **Default Statuses**: Tickets default to CLOSED status, Changes default to ACCEPTED status
+- **Role-Based Permissions**: Separate Admin and Operator rights
+- **GLPI-native UI**: Operator and admin screens follow the active GLPI theme
 
 ## Requirements
 - GLPI >= 11.0.0
@@ -57,34 +56,34 @@ chown -R www-data:www-data /var/www/html/glpi/plugins/oneclick
 
 #### Step 1: Basic Information
 1. Click **"Add Template"**
-2. Fill in required fields (marked with *):
+2. Toggle between **Simple View** and **Complex View** as needed
+3. Fill in required fields (marked with *):
    - **Template Name**: Descriptive name (e.g., "Password Reset Request")
    - **Entity**: Select target entity or "Root entity" for all
    - **Child entities**: Enable if template should apply to sub-entities
    - **Category**: Select ITIL category (optional but recommended)
    - **Priority**: Set default priority (1-6)
-   - **Ticket/Change Title**: The title that will appear on created items
-   - **Description**: Content (supports rich text)
+   - **Ticket Title**: The title that will appear on created tickets
+   - **Description**: Ticket content (supports rich text)
 
-#### Step 2: Advanced Fields
-All fields are always visible for complete template customization:
+#### Step 2: Simple View Fields
+- **Entity**: Where tickets will be created
+- **Category**: ITIL category for classification
+- **Priority**: Default ticket priority
+- **Description**: Rich text ticket content
+- **Assigned to**: Optional default assignee
+
+#### Step 3: Complex View Additional Fields
+Switch to **Complex View** for advanced options:
 - **Urgency**: Ticket urgency level (1-5)
 - **Impact**: Business impact level (1-5)
-- **Type**: Incident or Request (for tickets)
--**Status**: Initial ticket or change status (tickets default to CLOSED, changes default to ACCEPTED)
+- **Type**: Incident or Request
+- **Status**: Initial ticket status
 - **Assigned Group**: Default group assignment
 - **Location**: Physical location
 
-#### Step 3: Change-Specific Fields (for Changes)
-Change templates include native GLPI fields:
-- **Impact Analysis**
-- **Control List**
-- **Deployment Plan**
-- **Backup Plan**
-- **Checklist** (plain text)
-
 #### Step 4: Preview and Save
-1. Click **"Preview Ticket"** or **"Preview Change"** to see how it will look
+1. Click **"Preview Ticket"** to see how the ticket will look
 2. Review all fields in the preview modal
 3. Click **"Save"** to create the template
 
@@ -142,39 +141,21 @@ Templates are automatically filtered by:
 
 ### Creating Tickets from Templates
 
-#### Step 1: Navigating the Dashboard
-- Select the **"Ticket Templates"** or **"Change Templates"** tab
-- Use the **Search Bar** at the top to quickly find a specific template by name
-- The dashboard displays all templates of the selected type assigned to your groups
-- Templates are shown as distinct cards with:
+#### Step 1: View Available Templates
+- The dashboard lists templates assigned to your groups (standard GLPI table)
+- Each row shows:
   - Template name
-  - Description preview
-  - **"Create Ticket"** or **"Create Change"** button
+  - **Create Ticket** action
 
 #### Step 2: Create Ticket
-1. Click **"Create Ticket"** on desired template
+1. Click **"Create Ticket"** on the desired template row
 2. Ticket is created instantly with prepopulated data
 3. You're redirected to the new ticket
 
-#### Step 3: Review Created Ticket/Change
-- Verify details are correct
+#### Step 3: Review Created Ticket
+- Verify ticket details are correct
 - Add any additional information if needed
-- **Tickets** are created in **CLOSED** status by default (for quick logging of completed actions)
-- **Changes** are created in **ACCEPTED** status by default (for pre-approved standard changes)
-- Templates can override these defaults by setting a custom status
-
-### Default Statuses
-
-**Tickets created from OneClick templates:**
-- Default to **CLOSED** status (for quick logging of completed actions)
-- Redirect to OneClick Dashboard after creation when status is CLOSED
-- Redirect to ticket view when template uses a different status
-
-**Changes created from OneClick templates:**
-- Default to **ACCEPTED** status (for pre-approved standard changes)
-- Always redirect to the change view after creation
-
-> **Note**: Template administrators can override these defaults by setting a custom status in the template's Status field (available in the template configuration).
+- Ticket is created in **CLOSED** status by default (for quick logging)
 
 ### Understanding Template Visibility
 
@@ -241,11 +222,10 @@ Templates are automatically filtered by:
 ## Database Schema
 
 ### Tables Created
-- `glpi_plugin_oneclick_templates`: Ticket template definitions
-- `glpi_plugin_oneclick_templates_groups`: Ticket Template-Group relationships
-- `glpi_plugin_oneclick_change_templates`: Change template definitions
-- `glpi_plugin_oneclick_change_templates_groups`: Change Template-Group relationships
+- `glpi_plugin_oneclick_templates`: Template definitions
+- `glpi_plugin_oneclick_templates_groups`: Template-Group relationships
 - `glpi_plugin_oneclick_profiles`: Profile rights configuration
+- `glpi_plugin_oneclick_audits`: Template change and one-click create events (user, action, template id, ticket id)
 
 ### Template Content Structure
 Templates store ticket data as JSON:
@@ -303,51 +283,14 @@ When reporting issues, include:
 
 ## Version History
 
-### v1.1.5 (2026-02-13)
-- **UI Overhaul**: Completely redesigned Dashboard with "Glassmorphism" aesthetic and dynamic gradients
-- **New Feature**: Added real-time search filtering to the dashboard
-- **New Feature**: Upgraded template preview modals with premium styling and blur effects
-- **Fixed**: Standardized database table names in update hook for smoother migrations
-- **Fixed**: Standardized permission checks for dashboard access
-- **I18n**: Implemented infrastructure for internationalization
+### v1.1.0
+- Stage 1 hardening: authorisation on create/dashboard/admin, entity + group checks
+- `is_active` column in install/migration (no runtime ALTER)
+- Operator UI reverted to standard GLPI table/theme; safer ticket preview
+- Compliance context declaration and matrix
+- Audit trail + authz CLI tests + theme/a11y checklist
 
-### v1.1.4 (2026-02-05)
-- **Bug Fix**: Resolved SQL errors with table aliasing in group template views
-- **Bug Fix**: Fixed file ownership/permission issues (EACCES)
-
-### v1.1.3 (2026-01-26)
-- **UI Update**: Removed Simple/Complex view toggle - all fields now always visible
-- **UI Update**: Added clear "Ticket Template" and "Change Template" section headings
-- **UI Update**: Improved Groups tab label to clarify purpose
-- **Feature**: Changed default ticket status to CLOSED for quick logging
-- **Feature**: Changed default change status to ACCEPTED for standard changes
-- **Behavior**: Tickets created with CLOSED status redirect to dashboard instead of ticket view
-- **Documentation**: Clarified default status behavior and redirect logic
-- **Testing**: Added comprehensive automated test suite with PHPUnit
-
-### v1.1.0 (2026-01-24)
-- **New Feature**: Standard Change Templates
-- Separate management interface and database tables for Changes
-- Support for Change-specific fields: Impact Analysis, Control List, Deployment Plan, Backup Plan, Checklist
-- **UI Update**: Tabbed Dashboard (Tickets | Changes)
-- **UI Update**: Preview functionality for Changes
-- **UI Update**: Simple/Complex view toggle for Change templates
-- **Permission**: Automatic Super-Admin assignment updated for v1.1.0 components
-- **Feature**: Auto-configuration for Super-Admin profile
-- Super-Admin automatically receives full OneClick rights on installation/update
-- Eliminates manual profile configuration step
-- Immediate access to Dashboard and Admin interfaces
-
-### v1.0.2 (2026-01-24)
-- **Bug Fix**: Added missing `plugin_oneclick_update()` hook function
-- Resolves plugin deactivation issue when upgrading from v1.0.1
-- Ensures smooth version updates without manual reinstallation
-
-### v1.0.1 (2026-01-19)
-- Package refinement and deployment preparation
-- Documentation improvements
-
-### v1.0.0 (2025-12-28)
+### v1.0.0
 - Initial release
 - Template management with Simple/Complex views
 - Preview feature
@@ -359,4 +302,5 @@ When reporting issues, include:
 GPLv3+
 
 ## Credits
-Developed by Echo-9 for GLPI v11.+
+Developed for GLPI v11.0.4
+See also [COMPLIANCE.md](../COMPLIANCE.md) and [CHANGELOG.md](../CHANGELOG.md).

@@ -27,12 +27,9 @@
  * @license   GPLv3 https://www.gnu.org/licenses/gpl-3.0.html
  * @link   https://www.echo-9.org
  * -------------------------------------------------------------------------
+ *
+ * Compatibility alias: some bookmarks or older links use template.form.php.
+ * The canonical form endpoint is pluginoneclicktemplate.form.php.
  */
-/**
- * Shim for incorrect URL access.
- * The user seems to be accessing template.form.php which does not exist.
- * We include the correct file to handle the request.
- */
-// DEBUG SHIM
-// file_put_contents('/home/echodeskadmin/.gemini/antigravity/brain/3477e416-1b5e-4751-a0d6-c41bac324129/debug_shim.txt', "Shim accessed.\nPOST: " . print_r($_POST, true), FILE_APPEND);
-include 'pluginoneclicktemplate.form.php';
+
+include __DIR__ . '/pluginoneclicktemplate.form.php';

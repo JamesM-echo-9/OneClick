@@ -89,13 +89,13 @@ class PluginOneclickProfile extends CommonDBTM {
       echo "<tr class='tab_bg_2'>";
       echo "<td>" . __('Access OneClick (Operator)', 'oneclick') . "</td>";
       echo "<td>";
-      Dropdown::showYesNo('right_operator', ($rights & 1));
+      Dropdown::showYesNo('right_operator', ($rights & PluginOneclickTemplate::RIGHT_OPERATOR));
       echo "</td></tr>";
       
       echo "<tr class='tab_bg_2'>";
       echo "<td>" . __('Admin OneClick', 'oneclick') . "</td>";
       echo "<td>";
-      Dropdown::showYesNo('right_admin', ($rights & 2) ? 1 : 0);
+      Dropdown::showYesNo('right_admin', ($rights & PluginOneclickTemplate::RIGHT_ADMIN) ? 1 : 0);
       echo "</td></tr>";
       
       if ($can_edit) {
@@ -117,14 +117,26 @@ class PluginOneclickProfile extends CommonDBTM {
    
    function prepareInputForAdd($input) {
        $rights = 0;
-       if (isset($input['right_operator']) && $input['right_operator']) $rights += 1;
-       if (isset($input['right_admin']) && $input['right_admin']) $rights += 2;
+       if (isset($input['right_operator']) && $input['right_operator']) {
+          $rights += PluginOneclickTemplate::RIGHT_OPERATOR;
+       }
+       if (isset($input['right_admin']) && $input['right_admin']) {
+          $rights += PluginOneclickTemplate::RIGHT_ADMIN;
+       }
        $input['rights'] = $rights;
        return $input;
    }
 
    function prepareInputForUpdate($input) {
        return $this->prepareInputForAdd($input);
+   }
+
+   function post_addItem() {
+      PluginOneclickTemplate::clearRightsCache();
+   }
+
+   function post_updateItem($history = true) {
+      PluginOneclickTemplate::clearRightsCache();
    }
 
 }

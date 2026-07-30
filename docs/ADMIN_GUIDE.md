@@ -244,6 +244,12 @@ Administration > Groups > [Group Name] > OneClick Templates tab
 **To view all groups for a template:**
 ```
 Administration > OneClick Admin > [Template Name] > Groups tab
+
+### Viewing the audit trail
+
+Open a template and use the **OneClick audits** tab to see who created/updated/deleted the template and who created tickets from it (with ticket links). Entries store ids only — not ticket content.
+
+Administration > OneClick Admin > [Template Name] > OneClick audits tab
 ```
 
 **To remove group assignment:**

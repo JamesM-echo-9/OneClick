@@ -33,150 +33,258 @@ if (!defined('GLPI_ROOT')) {
    die("Sorry. You can't access this file directly");
 }
 
-class PluginOneclickTemplate extends CommonDBTM
-{
+if (!class_exists('PluginOneclickRights', false)) {
+   require_once __DIR__ . '/rights.class.php';
+}
+
+class PluginOneclickTemplate extends CommonDBTM {
 
    static $rightname = 'plugin_oneclick';
 
-   static function getTypeName($nb = 0)
-   {
+   /** Profile right bit: use OneClick templates (operator). */
+   const RIGHT_OPERATOR = PluginOneclickRights::OPERATOR;
+
+   /** Profile right bit: manage OneClick templates (admin). */
+   const RIGHT_ADMIN = PluginOneclickRights::ADMIN;
+
+   static function getTypeName($nb = 0) {
       return __('OneClick Templates', 'oneclick');
    }
 
-   static function getIcon()
-   {
+   static function getIcon() {
       return 'ti ti-click';
    }
 
-   function getTabNameForItem(CommonGLPI $item, $withtemplate = 0)
-   {
+   function getTabNameForItem(CommonGLPI $item, $withtemplate = 0) {
       if ($item->getType() == 'Group') {
          return __('OneClick Templates', 'oneclick');
       }
       return '';
    }
 
-   static function getMenuName()
-   {
-      return __('OneClick Admin', 'oneclick');
+   static function getMenuName() {
+       return __('OneClick Admin', 'oneclick');
    }
 
-   static function getMenuContent()
-   {
-      $menu = [];
+   /**
+    * Admin menu only (Assistance dashboard is PluginOneclickDashboard).
+    */
+   static function getMenuContent() {
+       if (!self::canAdminister()) {
+           return [];
+       }
 
-      // Operator Menu (Dashboard) - Right value 1
-      if (self::hasRight(1)) {
-         $menu['title'] = __('OneClick Dashboard', 'oneclick');
-         $menu['page'] = '/plugins/oneclick/front/dashboard.php';
-         $menu['icon'] = 'ti ti-dashboard';
+       return [
+           'title' => self::getMenuName(),
+           'page'  => Plugin::getWebDir('oneclick') . '/front/pluginoneclicktemplate.php',
+           'icon'  => self::getIcon(),
+       ];
+   }
+
+   /**
+    * Operator or admin may open the dashboard / create from templates.
+    */
+   static function canOperate(): bool {
+      return PluginOneclickRights::canOperate(self::getProfileRights());
+   }
+
+   /**
+    * Admin may manage templates and group assignments.
+    */
+   static function canAdminister(): bool {
+      return PluginOneclickRights::canAdminister(self::getProfileRights());
+   }
+
+   /**
+    * Drop any legacy per-session rights cache (rights are read from DB).
+    */
+   static function clearRightsCache(): void {
+      unset($_SESSION['glpi_plugin_oneclick_rights']);
+   }
+
+   /**
+    * Current profile's stored OneClick rights bitmask.
+    */
+   static function getProfileRights(): int {
+      global $DB;
+
+      if (!isset($_SESSION['glpiactiveprofile']['id'])) {
+         return 0;
       }
 
-      // Admin Menu - Right value 2
-      if (self::hasRight(2)) {
-         $menu['title'] = self::getMenuName();
-         $menu['page'] = '/plugins/oneclick/front/pluginoneclicktemplate.php';
-         $menu['icon'] = self::getIcon();
+      $iterator = $DB->request([
+         'FROM'  => 'glpi_plugin_oneclick_profiles',
+         'WHERE' => ['profiles_id' => $_SESSION['glpiactiveprofile']['id']],
+         'LIMIT' => 1,
+      ]);
+
+      if (count($iterator)) {
+         return (int) $iterator->current()['rights'];
+      }
+      return 0;
+   }
+
+   /**
+    * Whether the current user may create a ticket from this template.
+    */
+   static function canCurrentUserUseTemplate(int $templates_id): bool {
+      $groups = array_values($_SESSION['glpigroups'] ?? []);
+      if (!PluginOneclickRights::mayAttemptCreate(self::getProfileRights(), $templates_id, $groups)) {
+         return false;
       }
 
-      return $menu;
+      global $DB;
+      $where = [
+         't.id'         => $templates_id,
+         't.is_active'  => 1,
+         'tg.groups_id' => $groups,
+      ];
+      $entity_crit = getEntitiesRestrictCriteria('t', 'entities_id', '', true);
+      if (!empty($entity_crit)) {
+         $where[] = $entity_crit;
+      }
+
+      $iterator = $DB->request([
+         'SELECT' => 't.id',
+         'FROM'   => 'glpi_plugin_oneclick_templates AS t',
+         'INNER JOIN' => [
+            'glpi_plugin_oneclick_templates_groups AS tg' => [
+               'ON' => [
+                  'tg' => 'plugin_oneclick_templates_id',
+                  't'  => 'id',
+               ],
+            ],
+         ],
+         'WHERE' => $where,
+         'LIMIT' => 1,
+      ]);
+
+      return count($iterator) > 0;
    }
 
-   function getRawSearchOptions()
-   {
-      $tab = [];
+   /**
+    * Active templates assigned to the current user's groups and visible in the active entity.
+    */
+   static function getUsableTemplates() {
+      global $DB;
 
-      $tab[] = [
-         'id' => 'common',
-         'name' => __('Characteristics')
+      $groups = array_values($_SESSION['glpigroups'] ?? []);
+      if ($groups === []) {
+         return $DB->request(['FROM' => 'glpi_plugin_oneclick_templates', 'WHERE' => ['id' => -1]]);
+      }
+
+      $where = [
+         'tg.groups_id' => $groups,
+         't.is_active'  => 1,
       ];
+      $entity_crit = getEntitiesRestrictCriteria('t', 'entities_id', '', true);
+      if (!empty($entity_crit)) {
+         $where[] = $entity_crit;
+      }
 
-      $tab[] = [
-         'id' => '1',
-         'table' => $this->getTable(),
-         'field' => 'name',
-         'name' => __('Name'),
-         'datatype' => 'itemlink',
-         'massiveaction' => false
-      ];
-
-      $tab[] = [
-         'id' => '2',
-         'table' => $this->getTable(),
-         'field' => 'id',
-         'name' => __('ID'),
-         'massiveaction' => false,
-         'datatype' => 'number'
-      ];
-
-      $tab[] = [
-         'id' => '3',
-         'table' => $this->getTable(),
-         'field' => 'users_id',
-         'name' => __('User'),
-         'datatype' => 'dropdown',
-         'massiveaction' => false
-      ];
-
-      $tab[] = [
-         'id' => '4',
-         'table' => $this->getTable(),
-         'field' => 'is_active',
-         'name' => __('Active'),
-         'datatype' => 'bool',
-         'massiveaction' => true
-      ];
-
-      return $tab;
+      return $DB->request([
+         'SELECT'   => ['t.id', 't.name'],
+         'DISTINCT' => true,
+         'FROM'     => 'glpi_plugin_oneclick_templates AS t',
+         'INNER JOIN' => [
+            'glpi_plugin_oneclick_templates_groups AS tg' => [
+               'ON' => [
+                  'tg' => 'plugin_oneclick_templates_id',
+                  't'  => 'id',
+               ],
+            ],
+         ],
+         'WHERE' => $where,
+         'ORDER' => 't.name',
+      ]);
    }
 
-   static function displayTabContentForItem(CommonGLPI $item, $tabnum = 1, $withtemplate = 0)
-   {
-      if ($item->getType() == 'Group' && $item instanceof Group) {
+   function getRawSearchOptions() {
+       $tab = [];
+
+       $tab[] = [
+           'id'                 => 'common',
+           'name'               => __('Characteristics')
+       ];
+
+       $tab[] = [
+           'id'                 => '1',
+           'table'              => $this->getTable(),
+           'field'              => 'name',
+           'name'               => __('Name'),
+           'datatype'           => 'itemlink',
+           'massiveaction'      => false
+       ];
+
+       $tab[] = [
+           'id'                 => '2',
+           'table'              => $this->getTable(),
+           'field'              => 'id',
+           'name'               => __('ID'),
+           'massiveaction'      => false,
+           'datatype'           => 'number'
+       ];
+
+       $tab[] = [
+        'id'                 => '3',
+        'table'              => $this->getTable(),
+        'field'              => 'users_id',
+        'name'               => __('User'),
+        'datatype'           => 'dropdown',
+        'massiveaction'      => false
+    ];
+
+       $tab[] = [
+        'id'                 => '4',
+        'table'              => $this->getTable(),
+        'field'              => 'is_active',
+        'name'               => __('Active'),
+        'datatype'           => 'bool',
+        'massiveaction'      => true
+    ];
+
+       return $tab;
+   }
+
+   static function displayTabContentForItem(CommonGLPI $item, $tabnum = 1, $withtemplate = 0) {
+      if ($item->getType() == 'Group') {
          self::showGroupTemplates($item);
       }
       return true;
    }
 
-   static function canView(): bool
-   {
-      // Check if user has "Admin OneClick" right (bit 2) or "Operator" (bit 1)
-      return self::hasRight(2) || self::hasRight(1);
+   static function canView(): bool {
+      // Template itemtype is admin-managed; operators use the dashboard only.
+      return self::canAdminister();
    }
 
-   static function canCreate(): bool
-   {
-      return self::hasRight(2);
+   static function canCreate(): bool {
+      return self::canAdminister();
    }
 
-   static function canUpdate(): bool
-   {
-      return self::hasRight(2);
+   static function canUpdate(): bool {
+      return self::canAdminister();
    }
 
-   static function canDelete(): bool
-   {
-      return self::hasRight(2);
+   static function canDelete(): bool {
+      return self::canAdminister();
    }
 
-   static function canPurge(): bool
-   {
-      return self::hasRight(2);
+   static function canPurge(): bool {
+      return self::canAdminister();
    }
 
-   function getSpecificMassiveActions($checkitem = null): array
-   {
+   function getSpecificMassiveActions($checkitem = null): array {
       $actions = parent::getSpecificMassiveActions($checkitem);
-
+      
       if (self::canDelete()) {
          $actions[__CLASS__ . MassiveAction::CLASS_ACTION_SEPARATOR . 'delete'] = _x('button', 'Put in trashbin');
       }
-
+      
       return $actions;
    }
 
-   static function processMassiveActionsForOneItemtype(MassiveAction $ma, CommonDBTM $item, array $ids)
-   {
+   static function processMassiveActionsForOneItemtype(MassiveAction $ma, CommonDBTM $item, array $ids) {
       switch ($ma->getAction()) {
          case 'delete':
             foreach ($ids as $id) {
@@ -196,72 +304,33 @@ class PluginOneclickTemplate extends CommonDBTM
    }
 
    /**
-    * Check custom right
-    * @param int $min_right (1 = Operator, 2 = Admin)
+    * Check custom profile right bit (no session cache — changes apply next request).
+    *
+    * @param int $bit self::RIGHT_OPERATOR or self::RIGHT_ADMIN
     */
-   static function hasRight($min_right)
-   {
-      global $DB;
-      if (!isset($_SESSION['glpiactiveprofile']['id']))
-         return false;
-
-      $profile_id = $_SESSION['glpiactiveprofile']['id'];
-
-      // Cache?
-      if (isset($_SESSION['glpi_plugin_oneclick_rights'])) {
-         return ($_SESSION['glpi_plugin_oneclick_rights'] & $min_right);
-      }
-
-      $iterator = $DB->request([
-         'FROM' => 'glpi_plugin_oneclick_profiles',
-         'WHERE' => ['profiles_id' => $profile_id]
-      ]);
-
-      $rights = 0;
-      if (count($iterator)) {
-         $data = $iterator->current();
-         $rights = $data['rights'];
-      }
-
-      // Store in session to avoid DB call every time
-      $_SESSION['glpi_plugin_oneclick_rights'] = $rights;
-
-      return ($rights & $min_right);
+   static function hasRight($bit) {
+      return PluginOneclickRights::includes(self::getProfileRights(), (int) $bit);
    }
 
    /**
     * Display form to create/edit template
     */
-   function showForm($ID, $options = [])
-   {
+   function showForm($ID, $options = []) {
       $this->initForm($ID, $options);
-
-      // DEBUG: Remove failing logs
-      // file_put_contents(...)
-
-      // DB Migration Check (Auto-add is_active column)
-      global $DB;
-      if (!$DB->fieldExists($this->getTable(), 'is_active')) {
-         try {
-            $DB->query("ALTER TABLE `" . $this->getTable() . "` ADD `is_active` TINYINT NOT NULL DEFAULT '1'");
-         } catch (\Exception $e) {
-            // Ignore errors (e.g. duplicate column if cache was stale)
-         }
-      }
 
       // Decode existing content if editing
       $content_data = [];
       if (!empty($this->fields['content'])) {
          $content_data = json_decode($this->fields['content'], true) ?: [];
       }
-
+      
       $source_data = [];
       if (isset($_POST['ticket_name'])) {
-         $source_data = $_POST;
+          $source_data = $_POST;
       } elseif (isset($_SESSION['plugin_oneclick_dump'])) {
-         $source_data = $_SESSION['plugin_oneclick_dump'];
+          $source_data = $_SESSION['plugin_oneclick_dump'];
       }
-
+      
       // Merge with source data (POST or SESSION)
       if (isset($source_data['ticket_name'])) {
          $content_data['name'] = $source_data['ticket_name'];
@@ -269,7 +338,7 @@ class PluginOneclickTemplate extends CommonDBTM
       if (isset($source_data['ticket_content'])) {
          $content_data['content'] = $source_data['ticket_content'];
       }
-
+      
       // Fields that map directly
       $direct_fields = ['itilcategories_id', 'priority', 'urgency', 'impact', 'type', 'status', '_users_id_assign', '_groups_id_assign', 'locations_id'];
       foreach ($direct_fields as $f) {
@@ -277,14 +346,14 @@ class PluginOneclickTemplate extends CommonDBTM
             $content_data[$f] = $source_data[$f];
          }
       }
-
+      
       // Duration specialized fields handling
       if (isset($source_data['duration_hours']) || isset($source_data['duration_minutes'])) {
-         $h = $source_data['duration_hours'] ?? 0;
-         $m = $source_data['duration_minutes'] ?? 0;
-         $content_data['actiontime'] = ($h * 60) + $m;
+          $h = $source_data['duration_hours'] ?? 0;
+          $m = $source_data['duration_minutes'] ?? 0;
+          $content_data['actiontime'] = ($h * 60) + $m;
       }
-
+      
       // Also restore main OneClick template fields
       if (isset($source_data['entities_id'])) {
          $this->fields['entities_id'] = $source_data['entities_id'];
@@ -302,20 +371,24 @@ class PluginOneclickTemplate extends CommonDBTM
       }
 
       $this->showFormHeader($options);
-
-      // Section heading for clarity (v1.1.1)
+      
+      // View mode toggle
+      $view_mode = $_SESSION['plugin_oneclick_view_mode'] ?? 'simple';
+      
       echo "<tr class='tab_bg_1'>";
-      echo "<th colspan='4' class='center'>";
-      echo "<h2>" . __('Ticket Template', 'oneclick') . "</h2>";
-      echo "</th></tr>";
-
+      echo "<td colspan='4' class='center'>";
+      echo "<button type='button' class='btn btn-sm' onclick='toggleViewMode(\"simple\")' id='btn_simple'>" . __('Simple View') . "</button>";
+      echo "<button type='button' class='btn btn-sm' onclick='toggleViewMode(\"complex\")' id='btn_complex'>" . __('Complex View') . "</button>";
+      echo Html::hidden('view_mode', ['value' => $view_mode, 'id' => 'view_mode']);
+      echo "</td></tr>";
+      
       // Template Name
       echo "<tr class='tab_bg_1'>";
       echo "<td>" . __('Template Name') . " *</td>";
       echo "<td colspan='3'>";
       echo Html::input('name', ['value' => $this->fields['name'], 'size' => 50]);
       echo "</td></tr>";
-
+      
       // Entity Selection
       echo "<tr class='tab_bg_1'>";
       echo "<td>" . __('Entity') . " *</td>";
@@ -323,7 +396,7 @@ class PluginOneclickTemplate extends CommonDBTM
       Entity::dropdown([
          'name' => 'entities_id',
          'value' => $this->fields['entities_id'],
-         'entity' => $this->fields['entities_id'],
+         'entity' => $_SESSION['glpiactiveentities'],
          'on_change' => 'this.form.submit()'
       ]);
       echo "</td>";
@@ -338,7 +411,7 @@ class PluginOneclickTemplate extends CommonDBTM
       echo "<td colspan='3'>";
       Dropdown::showYesNo('is_active', $this->fields['is_active']);
       echo "</td></tr>";
-
+      
       // Category
       echo "<tr class='tab_bg_1'>";
       echo "<td>" . __('Category') . " *</td>";
@@ -349,7 +422,7 @@ class PluginOneclickTemplate extends CommonDBTM
          'entity' => $this->fields['entities_id']
       ]);
       echo "</td></tr>";
-
+      
       // Priority
       echo "<tr class='tab_bg_1'>";
       echo "<td>" . __('Priority') . " *</td>";
@@ -359,32 +432,32 @@ class PluginOneclickTemplate extends CommonDBTM
          'value' => $content_data['priority'] ?? 3
       ]);
       echo "</td>";
-
+      
       // Duration / Time to record
       echo "<td>" . __('Duration') . "</td>";
       echo "<td>";
       $actiontime = $content_data['actiontime'] ?? 0; // in minutes
-
+      
       $hours = floor($actiontime / 60);
       $minutes = $actiontime % 60;
-
+      
       echo __('Hours') . "&nbsp;";
       Dropdown::showNumber('duration_hours', [
-         'value' => $hours,
-         'min' => 0,
-         'max' => 24,
-         'step' => 1
+          'value' => $hours,
+          'min' => 0,
+          'max' => 24,
+          'step' => 1
       ]);
-
+      
       echo "&nbsp;&nbsp;" . __('Minutes') . "&nbsp;";
       Dropdown::showNumber('duration_minutes', [
-         'value' => $minutes,
-         'min' => 0,
-         'max' => 59,
-         'step' => 1
+          'value' => $minutes,
+          'min' => 0,
+          'max' => 59, 
+          'step' => 1
       ]);
       echo "</td></tr>";
-
+      
       echo "<tr class='tab_bg_1'>";
       echo "<td>" . __('Assigned to') . "</td>";
       echo "<td>";
@@ -395,7 +468,7 @@ class PluginOneclickTemplate extends CommonDBTM
          'entity' => $this->fields['entities_id']
       ]);
       echo "</td></tr>";
-
+      
       // Ticket Title
       echo "<tr class='tab_bg_1'>";
       echo "<td>" . __('Ticket Title') . " *</td>";
@@ -405,7 +478,7 @@ class PluginOneclickTemplate extends CommonDBTM
          'size' => 80
       ]);
       echo "</td></tr>";
-
+      
       // Description
       echo "<tr class='tab_bg_1'>";
       echo "<td>" . __('Description') . " *</td>";
@@ -418,9 +491,9 @@ class PluginOneclickTemplate extends CommonDBTM
          'enable_richtext' => true
       ]);
       echo "</td></tr>";
-
-      // All fields always visible (v1.1.1 - removed Simple/Complex toggle)
-      echo "<tr class='tab_bg_1'>";
+      
+      // Complex View Fields (hidden by default)
+      echo "<tr class='tab_bg_1 complex-field' style='display:none;'>";
       echo "<td>" . __('Urgency') . "</td>";
       echo "<td>";
       Ticket::dropdownUrgency([
@@ -435,8 +508,8 @@ class PluginOneclickTemplate extends CommonDBTM
          'value' => $content_data['impact'] ?? 3
       ]);
       echo "</td></tr>";
-
-      echo "<tr class='tab_bg_1'>";
+      
+      echo "<tr class='tab_bg_1 complex-field' style='display:none;'>";
       echo "<td>" . __('Type') . "</td>";
       echo "<td>";
       Ticket::dropdownType('type', ['value' => $content_data['type'] ?? Ticket::INCIDENT_TYPE]);
@@ -445,11 +518,11 @@ class PluginOneclickTemplate extends CommonDBTM
       echo "<td>";
       Ticket::dropdownStatus([
          'name' => 'status',
-         'value' => $content_data['status'] ?? Ticket::CLOSED
+         'value' => $content_data['status'] ?? Ticket::INCOMING
       ]);
       echo "</td></tr>";
-
-      echo "<tr class='tab_bg_1'>";
+      
+      echo "<tr class='tab_bg_1 complex-field' style='display:none;'>";
       echo "<td>" . __('Assigned Group') . "</td>";
       echo "<td colspan='3'>";
       Group::dropdown([
@@ -459,207 +532,293 @@ class PluginOneclickTemplate extends CommonDBTM
          'condition' => ['is_assign' => 1]
       ]);
       echo "</td></tr>";
-
-      echo "<tr class='tab_bg_1'>";
+      
+      echo "<tr class='tab_bg_1 complex-field' style='display:none;'>";
       echo "<td>" . __('Location') . "</td>";
-      echo "<td colspan='1'>";
+      echo "<td colspan='3'>";
       Location::dropdown([
          'name' => 'locations_id',
          'value' => $content_data['locations_id'] ?? 0,
          'entity' => $this->fields['entities_id']
       ]);
       echo "</td></tr>";
-
+      
       // Preview Button
       echo "<tr class='tab_bg_1'>";
       echo "<td colspan='4' class='center'>";
       echo "<button type='button' class='btn btn-primary' onclick='previewTemplate()'>";
-      echo "<i class='fas fa-eye'></i> " . __('Preview Ticket');
+      echo "<i class='ti ti-eye'></i> " . __('Preview Ticket');
       echo "</button>";
       echo "</td></tr>";
-
-      // JavaScript for preview (v1.1.1 - removed view toggle)
+      
+      // JavaScript for view toggle and preview
       $js_hour = _x('duration', 'hour');
       $js_minute = _x('duration', 'minute');
-
+      
       echo "<script>
+      function toggleViewMode(mode) {
+         document.getElementById('view_mode').value = mode;
+         var complexFields = document.querySelectorAll('.complex-field');
+         if (mode === 'complex') {
+            complexFields.forEach(function(el) { el.style.display = ''; });
+            document.getElementById('btn_complex').classList.add('btn-primary');
+            document.getElementById('btn_simple').classList.remove('btn-primary');
+         } else {
+            complexFields.forEach(function(el) { el.style.display = 'none'; });
+            document.getElementById('btn_simple').classList.add('btn-primary');
+            document.getElementById('btn_complex').classList.remove('btn-primary');
+         }
+      }
+
+      function oneclickFieldText(fieldName) {
+         var el = jQuery('[name=\"' + fieldName + '\"]');
+         if (el.length === 0) {
+            return " . json_encode(__('Not set', 'oneclick')) . ";
+         }
+         if (el.is('select')) {
+            var txt = el.find('option:selected').text();
+            if (txt && txt.trim() !== '') {
+               return txt;
+            }
+         }
+         var s2 = el.next('.select2-container');
+         if (s2.length > 0) {
+            var rendered = s2.find('.select2-selection__rendered').text();
+            if (rendered && rendered.trim() !== '') {
+               return rendered;
+            }
+         }
+         var val = el.val();
+         return (val !== undefined && val !== null && String(val).trim() !== '')
+            ? String(val)
+            : " . json_encode(__('Not set', 'oneclick')) . ";
+      }
+
+      function oneclickStripHtml(html) {
+         var tmp = document.createElement('div');
+         tmp.innerHTML = html || '';
+         return tmp.textContent || tmp.innerText || '';
+      }
+
+      function oneclickAddPreviewRow(tbody, label, value) {
+         var tr = document.createElement('tr');
+         var th = document.createElement('th');
+         th.textContent = label;
+         var td = document.createElement('td');
+         td.textContent = value;
+         tr.appendChild(th);
+         tr.appendChild(td);
+         tbody.appendChild(tr);
+      }
+
       function previewTemplate() {
          try {
-            var $ = jQuery;
-            
-            // Helper to get text from Select or Fallback
-            function getFieldText(fieldName) {
-                var el = $('[name=\"' + fieldName + '\"]');
-                if (el.length === 0) return 'Not set';
-                
-                // If standard select
-                if (el.is('select')) {
-                    var txt = el.find('option:selected').text();
-                    if (txt && txt.trim() !== '') return txt;
-                }
-                
-                // Check if there is a Select2 container nearby
-                var s2 = el.next('.select2-container');
-                if (s2.length > 0) {
-                    return s2.find('.select2-selection__rendered').text() || 'Not set';
-                }
-                
-                return el.val() || 'Not set';
-            }
-            
-            var name = $('[name=\"ticket_name\"]').val() || 'Not set';
-            
-            // Get content - Force TinyMCE to update textarea
             if (typeof tinyMCE !== 'undefined') {
-                tinyMCE.triggerSave();
+               tinyMCE.triggerSave();
             }
-            var content = $('[name=\"ticket_content\"]').val(); // Read directly from textarea now
-            if (!content || content.trim() === '') content = 'Not set';
-            
-            // Duration
-            var h = $('[name=\"duration_hours\"]').val() || 0;
-            var m = $('[name=\"duration_minutes\"]').val() || 0;
-            var duration = h + ' ' + '$js_hour' + ' ' + m + ' ' + '$js_minute';
-            
-            var formData = {
-               name: name,
-               content: content,
-               priority: getFieldText('priority'),
-               category: getFieldText('itilcategories_id'),
-                entity: getFieldText('entities_id'),
-                urgency: getFieldText('urgency'),
-                impact: getFieldText('impact'),
-                type: getFieldText('type'),
-                status: getFieldText('status'),
-                group: getFieldText('_groups_id_assign'),
-                user: getFieldText('_users_id_assign'),
-                location: getFieldText('locations_id'),
-                duration: duration
-             };
-             
-             var preview = '<div class=\"modal\" style=\"display:flex; align-items:center; justify-content:center; position:fixed; z-index:9999; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.6); backdrop-filter:blur(8px);\" onclick=\"this.remove()\">' +
-                '<div style=\"background:rgba(255,255,255,0.9); margin:auto; padding:35px; width:90%; max-width:750px; border-radius:30px; border:1px solid rgba(255,255,255,0.2); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); max-height:85vh; overflow-y:auto; position:relative;\" onclick=\"event.stopPropagation()\">' +
-                '<h2 style=\"margin-top:0; font-weight:800; background:linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip:text; -webkit-fill-color:transparent; color: #4a5568;\">' + '" . __('Ticket Preview', 'oneclick') . "' + '</h2>' +
-                '<table class=\"tab_cadre_fixe\" style=\"width:100%; border-collapse: separate; border-spacing: 0 10px;\">' +
-                '<tr><th style=\"width:35%; padding:15px; background:#f7fafc; border-radius:12px 0 0 12px;\">' + '" . __('Field') . "' + '</th><th style=\"background:#f7fafc; border-radius:0 12px 12px 0;\">' + '" . __('Value') . "' + '</th></tr>' +
-                '<tr><td><b>' + '" . __('Entity') . "' + '</b></td><td>' + formData.entity + '</td></tr>' +
-                '<tr><td><b>' + '" . __('Title') . "' + '</b></td><td>' + formData.name + '</td></tr>' +
-                '<tr><td><b>' + '" . __('Category') . "' + '</b></td><td>' + formData.category + '</td></tr>' +
-                '<tr><td><b>' + '" . __('Priority') . "' + '</b></td><td>' + formData.priority + '</td></tr>' +
-                '<tr><td><b>' + '" . __('Urgency') . "' + '</b></td><td>' + formData.urgency + '</td></tr>' +
-                '<tr><td><b>' + '" . __('Impact') . "' + '</b></td><td>' + formData.impact + '</td></tr>' +
-                '<tr><td><b>' + '" . __('Type') . "' + '</b></td><td>' + formData.type + '</td></tr>' +
-                '<tr><td><b>' + '" . __('Status') . "' + '</b></td><td>' + formData.status + '</td></tr>' +
-                '<tr><td><b>' + '" . __('Assigned Group', 'oneclick') . "' + '</b></td><td>' + formData.group + '</td></tr>' +
-                '<tr><td><b>' + '" . __('Assigned User', 'oneclick') . "' + '</b></td><td>' + formData.user + '</td></tr>' +
-                '<tr><td><b>' + '" . __('Location') . "' + '</b></td><td>' + formData.location + '</td></tr>' +
-                '<tr><td><b>' + '" . __('Duration') . "' + '</b></td><td>' + formData.duration + '</td></tr>' +
-                '<tr><td><b style=\"display:block; margin-bottom:10px;\">' + '" . __('Description') . "' + '</b></td><td><div style=\"background:#f8fafc; padding:15px; border-radius:12px; border:1px solid #edf2f7; font-size:0.95em;\">' + formData.content + '</div></td></tr>' +
-                '</table>' +
-                '<div style=\"text-align:center; margin-top:30px;\">' +
-                '<button class=\"btn btn-primary\" style=\"border-radius:20px; padding:12px 40px; font-weight:700;\" onclick=\"this.closest(\'.modal\').remove()\">' + '" . __('Close') . "' + '</button>' +
-                '</div></div></div>';
-             
-             $('body').append(preview);
-          } catch(e) {
-             alert('Preview error: ' + e.message);
-             console.error(e);
-          }
-       }
-       </script>";
 
+            var name = jQuery('[name=\"ticket_name\"]').val() || " . json_encode(__('Not set', 'oneclick')) . ";
+            var contentRaw = jQuery('[name=\"ticket_content\"]').val() || '';
+            var content = oneclickStripHtml(contentRaw);
+            if (!content.trim()) {
+               content = " . json_encode(__('Not set', 'oneclick')) . ";
+            }
+
+            var h = jQuery('[name=\"duration_hours\"]').val() || 0;
+            var m = jQuery('[name=\"duration_minutes\"]').val() || 0;
+            var duration = h + ' ' + " . json_encode($js_hour) . " + ' ' + m + ' ' + " . json_encode($js_minute) . ";
+
+            var existing = document.getElementById('oneclick-preview-modal');
+            if (existing) {
+               existing.remove();
+            }
+
+            var overlay = document.createElement('div');
+            overlay.id = 'oneclick-preview-modal';
+            overlay.className = 'modal fade show';
+            overlay.style.display = 'block';
+            overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
+            overlay.setAttribute('tabindex', '-1');
+            overlay.setAttribute('role', 'dialog');
+            overlay.setAttribute('aria-modal', 'true');
+
+            var dialog = document.createElement('div');
+            dialog.className = 'modal-dialog modal-lg modal-dialog-scrollable';
+            dialog.setAttribute('role', 'document');
+
+            var modalContent = document.createElement('div');
+            modalContent.className = 'modal-content';
+
+            var header = document.createElement('div');
+            header.className = 'modal-header';
+            var title = document.createElement('h5');
+            title.className = 'modal-title';
+            title.textContent = " . json_encode(__('Ticket Preview', 'oneclick')) . ";
+            var closeX = document.createElement('button');
+            closeX.type = 'button';
+            closeX.className = 'btn-close';
+            closeX.setAttribute('aria-label', " . json_encode(__('Close')) . ");
+            closeX.addEventListener('click', function() { overlay.remove(); });
+            header.appendChild(title);
+            header.appendChild(closeX);
+
+            var body = document.createElement('div');
+            body.className = 'modal-body';
+            var table = document.createElement('table');
+            table.className = 'tab_cadre_fixe';
+            table.style.width = '100%';
+            var tbody = document.createElement('tbody');
+            oneclickAddPreviewRow(tbody, " . json_encode(__('Entity')) . ", oneclickFieldText('entities_id'));
+            oneclickAddPreviewRow(tbody, " . json_encode(__('Title')) . ", name);
+            oneclickAddPreviewRow(tbody, " . json_encode(__('Category')) . ", oneclickFieldText('itilcategories_id'));
+            oneclickAddPreviewRow(tbody, " . json_encode(__('Priority')) . ", oneclickFieldText('priority'));
+            oneclickAddPreviewRow(tbody, " . json_encode(__('Urgency')) . ", oneclickFieldText('urgency'));
+            oneclickAddPreviewRow(tbody, " . json_encode(__('Impact')) . ", oneclickFieldText('impact'));
+            oneclickAddPreviewRow(tbody, " . json_encode(__('Type')) . ", oneclickFieldText('type'));
+            oneclickAddPreviewRow(tbody, " . json_encode(__('Status')) . ", oneclickFieldText('status'));
+            oneclickAddPreviewRow(tbody, " . json_encode(__('Assigned Group')) . ", oneclickFieldText('_groups_id_assign'));
+            oneclickAddPreviewRow(tbody, " . json_encode(__('Assigned to')) . ", oneclickFieldText('_users_id_assign'));
+            oneclickAddPreviewRow(tbody, " . json_encode(__('Location')) . ", oneclickFieldText('locations_id'));
+            oneclickAddPreviewRow(tbody, " . json_encode(__('Duration')) . ", duration);
+            oneclickAddPreviewRow(tbody, " . json_encode(__('Description')) . ", content);
+            table.appendChild(tbody);
+            body.appendChild(table);
+
+            var footer = document.createElement('div');
+            footer.className = 'modal-footer';
+            var closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.className = 'btn btn-secondary';
+            closeBtn.textContent = " . json_encode(__('Close')) . ";
+            closeBtn.addEventListener('click', function() { overlay.remove(); });
+            footer.appendChild(closeBtn);
+
+            modalContent.appendChild(header);
+            modalContent.appendChild(body);
+            modalContent.appendChild(footer);
+            dialog.appendChild(modalContent);
+            overlay.appendChild(dialog);
+            overlay.addEventListener('click', function(e) {
+               if (e.target === overlay) {
+                  overlay.remove();
+               }
+            });
+            document.body.appendChild(overlay);
+         } catch (e) {
+            alert(" . json_encode(__('Preview error', 'oneclick')) . " + ': ' + e.message);
+            console.error(e);
+         }
+      }
+       
+       // Initialize view mode
+       toggleViewMode('" . $view_mode . "');
+       </script>";
+      
       $this->showFormButtons($options);
       return true;
    }
 
-   function prepareInputForAdd($input)
-   {
+   function prepareInputForAdd($input) {
       if (empty($input['users_id'])) {
          $input['users_id'] = Session::getLoginUserID();
       }
-
+      
       // Build JSON content from form fields
       $content_data = [];
-
+      
       // Required fields
       if (isset($input['ticket_name'])) {
          $content_data['name'] = $input['ticket_name'];
          unset($input['ticket_name']);
       }
-
+      
       if (isset($input['ticket_content'])) {
          $content_data['content'] = $input['ticket_content'];
          unset($input['ticket_content']);
       }
-
+      
       // Calculate actiontime from hours/minutes
       if (isset($input['duration_hours']) || isset($input['duration_minutes'])) {
          $hours = $input['duration_hours'] ?? 0;
          $minutes = $input['duration_minutes'] ?? 0;
          $input['actiontime'] = ($hours * 60) + $minutes;
-
+         
          unset($input['duration_hours']);
          unset($input['duration_minutes']);
       }
 
       // Optional ticket fields
       $ticket_fields = [
-         'itilcategories_id',
-         'priority',
-         'urgency',
-         'impact',
-         'type',
-         'status',
-         '_users_id_assign',
-         '_groups_id_assign',
-         'locations_id',
-         'actiontime'
+         'itilcategories_id', 'priority', 'urgency', 'impact', 
+         'type', 'status', '_users_id_assign', '_groups_id_assign', 
+         'locations_id', 'actiontime'
       ];
-
+      
       foreach ($ticket_fields as $field) {
          if (isset($input[$field]) && $input[$field] > 0) {
             $content_data[$field] = $input[$field];
             unset($input[$field]);
          }
       }
-
+      
       // Store as JSON
       $input['content'] = json_encode($content_data, JSON_UNESCAPED_UNICODE);
-
+      
+      // Save view mode preference
+      if (isset($input['view_mode'])) {
+         $_SESSION['plugin_oneclick_view_mode'] = $input['view_mode'];
+         unset($input['view_mode']);
+      }
+      
       return $input;
    }
 
-   function prepareInputForUpdate($input)
-   {
+   function prepareInputForUpdate($input) {
       return $this->prepareInputForAdd($input);
    }
 
-   static function showGroupTemplates(Group $group)
-   {
-      global $DB;
+   function post_addItem() {
+      PluginOneclickAudit::logEvent(PluginOneclickAudit::ACTION_TEMPLATE_ADD, (int) $this->fields['id']);
+   }
 
-      $ID = $group->getID();
+   function post_updateItem($history = true) {
+      PluginOneclickAudit::logEvent(PluginOneclickAudit::ACTION_TEMPLATE_UPDATE, (int) $this->fields['id']);
+   }
 
-      echo "<div class='spaced'>";
-      echo "<table class='tab_cadre_fixe'>";
-      echo "<tr><th>" . __('Assigned OneClick Templates', 'oneclick') . "</th></tr>";
+   function post_deleteItem() {
+      PluginOneclickAudit::logEvent(PluginOneclickAudit::ACTION_TEMPLATE_DELETE, (int) $this->fields['id']);
+   }
 
-      $iterator = $DB->request([
-         'SELECT' => 't.name',
-         'DISTINCT' => true,
-         'FROM' => 'glpi_plugin_oneclick_templates_groups AS tg',
-         'INNER JOIN' => [
-            'glpi_plugin_oneclick_templates AS t' => [
-               'ON' => ['tg' => 'plugin_oneclick_templates_id', 't' => 'id']
-            ]
-         ],
-         'WHERE' => ['tg.groups_id' => $ID]
-      ]);
-
-      foreach ($iterator as $data) {
-         echo "<tr><td>" . $data['name'] . "</td></tr>";
-      }
-      echo "</table></div>";
+   function post_purgeItem() {
+      PluginOneclickAudit::logEvent(PluginOneclickAudit::ACTION_TEMPLATE_DELETE, (int) $this->fields['id']);
+   }
+   
+   static function showGroupTemplates(Group $group) {
+       global $DB;
+       
+       $ID = $group->getID();
+       
+       echo "<div class='spaced'>";
+       echo "<table class='tab_cadre_fixe'>";
+       echo "<tr><th>" . __('Assigned OneClick Templates', 'oneclick') . "</th></tr>";
+       
+       $iterator = $DB->request([
+           'SELECT' => 't.name',
+           'FROM' => 'glpi_plugin_oneclick_templates_groups',
+           'AS' => 'tg',
+           'INNER JOIN' => [
+               'glpi_plugin_oneclick_templates' => [
+                   'ON' => ['tg' => 'plugin_oneclick_templates_id', 'glpi_plugin_oneclick_templates' => 'id'],
+                   'AS' => 't'
+               ]
+           ],
+           'WHERE' => ['tg.groups_id' => $ID]
+       ]);
+       
+       foreach ($iterator as $data) {
+           echo "<tr><td>" . htmlspecialchars($data['name'], ENT_QUOTES, 'UTF-8') . "</td></tr>";
+       }
+       echo "</table></div>";
    }
 
 }

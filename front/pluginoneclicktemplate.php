@@ -29,66 +29,32 @@
  * -------------------------------------------------------------------------
  */
 
-include('../../../inc/includes.php');
+include ('../../../inc/includes.php');
 
-// Check rights
-$can_view = false;
-if (Session::haveRight("profile", UPDATE) || PluginOneclickTemplate::hasRight(2))
-    $can_view = true;
+Session::checkLoginUser();
 
-if (!$can_view) {
-    Html::displayRightError();
+if (!PluginOneclickTemplate::canAdminister()) {
+   Html::displayRightError();
 }
 
-Html::header(__('OneClick Admin', 'oneclick'), $_SERVER['PHP_SELF'], "admin", "oneclick", "template");
+Html::header(
+   __('OneClick Templates', 'oneclick'),
+   $_SERVER['PHP_SELF'],
+   'admin',
+   'PluginOneclickTemplate'
+);
 
-$active_tab = $_GET['tab'] ?? 'tickets';
+$params = [];
+if (PluginOneclickTemplate::canCreate()) {
+   $params['add'] = true;
 
-// CSS for Admin Tabs
-echo "<style>
-.oneclick-tabs {
-    display: flex;
-    justify-content: center;
-    margin-bottom: 20px;
-    border-bottom: 2px solid #e0e0e0;
-}
-.oneclick-tab {
-    padding: 10px 30px;
-    cursor: pointer;
-    font-weight: bold;
-    color: #666;
-    border-bottom: 3px solid transparent;
-    transition: all 0.3s;
-    text-decoration: none;
-}
-.oneclick-tab.active {
-    color: #007bff;
-    border-bottom-color: #007bff;
-}
-.oneclick-tab:hover {
-    color: #0056b3;
-}
-</style>";
-
-echo "<div class='oneclick-tabs'>";
-echo "<a href='pluginoneclicktemplate.php?tab=tickets' class='oneclick-tab " . ($active_tab == 'tickets' ? 'active' : '') . "'>" . __('Ticket Templates', 'oneclick') . "</a>";
-echo "<a href='pluginoneclicktemplate.php?tab=changes' class='oneclick-tab " . ($active_tab == 'changes' ? 'active' : '') . "'>" . __('Change Templates', 'oneclick') . "</a>";
-echo "</div>";
-
-if ($active_tab == 'tickets') {
-    $itemtype = 'PluginOneclickTemplate';
-} else {
-    $itemtype = 'PluginOneclickChangeTemplate';
+   echo "<div class='firstbloc'>";
+   echo "<a class='btn btn-primary' href='" . Toolbox::getItemTypeFormURL('PluginOneclickTemplate') . "'>";
+   echo "<i class='ti ti-plus'></i> " . __('Add Template', 'oneclick');
+   echo "</a>";
+   echo "</div>";
 }
 
-if ($itemtype::canCreate()) {
-    echo "<div class='firstbloc'>";
-    echo "<a class='btn btn-primary' href='" . Toolbox::getItemTypeFormURL($itemtype) . "'>";
-    echo "<i class='ti ti-plus'></i> " . __('Add Template', 'oneclick');
-    echo "</a>";
-    echo "</div>";
-}
-
-Search::show($itemtype);
+Search::show('PluginOneclickTemplate', $params);
 
 Html::footer();

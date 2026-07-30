@@ -1,14 +1,15 @@
-# OneClick Plugin v1.1.5 - Operator Guide
+# OneClick Plugin - Operator Guide
 
 ## Quick Start
 
-OneClick allows you to create tickets or changes instantly using pre-defined templates. Instead of filling out the entire form, you simply click a button and the item is created with all the necessary information already filled in.
+### What is OneClick?
+
+OneClick allows you to create tickets instantly using pre-defined templates. Instead of filling out the entire ticket form, you simply click a button and the ticket is created with all the necessary information already filled in.
 
 **Perfect for:**
 - ✅ Logging common incidents quickly
 - ✅ Recording routine requests
-- ✅ **Standard Changes (v1.1.0+)**
-- ✅ Recording resolved issues
+- ✅ Documenting resolved issues
 - ✅ Capturing incidents that might otherwise be missed
 
 ## Accessing OneClick
@@ -25,33 +26,27 @@ OneClick allows you to create tickets or changes instantly using pre-defined tem
 
 ### Understanding the Dashboard
 
-┌───────────────────────────────────────────────────┐
-│ [ Ticket Templates ] [ Change Templates ]          │
-├───────────────────────────────────────────────────┤
-│                                                   │
-│ Password Reset Request                            │
-│                                                   │
-│ User requires password reset for domain account.  │
-│                                                   │
-│        [Create Ticket]                            │
-└───────────────────────────────────────────────────┘
-```
+The dashboard lists **templates assigned to your groups** in a standard GLPI table (theme-aware):
 
-The dashboard now features **Tabs** to switch between ticket and change templates, and a **Search Bar** to quickly find what you need. Each card displays:
-- **Template name**: What type of item it creates
-- **Description**: Brief overview
-- **Action button**: "Create Ticket" or "Create Change"
+| Template | Action |
+|----------|--------|
+| Password Reset Request | **Create Ticket** |
+| Printer Jam | **Create Ticket** |
+
+Each row shows:
+- **Template name**: What type of ticket it creates
+- **Create Ticket**: Creates the ticket immediately from that template
+
+You only see templates for your groups and current entity.
 
 ## Creating Tickets
 
 ### Step-by-Step Process
 
-#### 1. Choose Template Type and Template
-- Select the correct tab (Tickets or Changes)
-- **Use the Search Bar** to filter templates by name
-- Browse available templates
-- Read descriptions to ensure it matches
-- Click **"Create Ticket"** or **"Create Change"** button
+#### 1. Choose a Template
+- Browse the template list on the dashboard
+- Pick the row that matches your need
+- Click **"Create Ticket"**
 
 #### 2. Ticket is Created
 - Ticket is created instantly
