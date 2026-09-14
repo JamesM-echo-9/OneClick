@@ -69,6 +69,11 @@ Licence GPLv3+. Voir le README du dépôt.
    </authors>
    <versions>
       <version>
+         <num>1.2.3</num>
+         <compatibility>^11.0</compatibility>
+         <download_url>https://github.com/JamesM-echo-9/OneClick/releases/download/v1.2.3/oneclick-1.2.3.tar.gz</download_url>
+      </version>
+      <version>
          <num>1.2.2</num>
          <compatibility>^11.0</compatibility>
          <download_url>https://github.com/JamesM-echo-9/OneClick/releases/download/v1.2.2/oneclick-1.2.2.tar.gz</download_url>
@@ -77,14 +82,6 @@ Licence GPLv3+. Voir le README du dépôt.
    <langs>
       <lang>en_GB</lang>
       <lang>fr_FR</lang>
-      <lang>es_ES</lang>
-      <lang>de_DE</lang>
-      <lang>it_IT</lang>
-      <lang>nl_NL</lang>
-      <lang>pt_BR</lang>
-      <lang>ru_RU</lang>
-      <lang>uk_UA</lang>
-      <lang>zh_CN</lang>
    </langs>
    <license>GPL v3+</license>
    <tags>

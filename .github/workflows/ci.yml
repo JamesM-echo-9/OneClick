@@ -28,3 +28,10 @@ jobs:
 
       - name: Authorisation unit tests
         run: composer test
+
+      - name: Reject hardcoded database passwords
+        run: |
+          if grep -RIn --include='*.php' -E "dbpassword[^;]*=[^;]*'[^']+'" tests inc front hook.php setup.php; then
+            echo "Hardcoded database password found"
+            exit 1
+          fi

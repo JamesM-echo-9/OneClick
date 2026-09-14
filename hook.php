@@ -32,9 +32,25 @@
 /**
  * Create an empty InnoDB table with only an auto-increment id (bootstrap for Migration::addField).
  */
+function plugin_oneclick_allowed_tables(): array
+{
+    return [
+        'glpi_plugin_oneclick_templates',
+        'glpi_plugin_oneclick_templates_groups',
+        'glpi_plugin_oneclick_changetemplates',
+        'glpi_plugin_oneclick_changetemplategroups',
+        'glpi_plugin_oneclick_profiles',
+        'glpi_plugin_oneclick_audits',
+    ];
+}
+
 function plugin_oneclick_ensure_table(string $table): void
 {
     global $DB;
+
+    if (!in_array($table, plugin_oneclick_allowed_tables(), true)) {
+        return;
+    }
 
     if ($DB->tableExists($table)) {
         return;
@@ -145,19 +161,23 @@ function plugin_oneclick_grant_super_admin_rights(): void
     $full_rights = 3; // Operator (1) + Admin (2)
 
     $profile_ids = [];
-    foreach (
-        $DB->request([
-        'SELECT' => ['id'],
-        'FROM'   => 'glpi_profiles',
-        'WHERE'  => ['name' => 'Super-Admin'],
-        ]) as $row
-    ) {
-        $profile_ids[] = (int) $row['id'];
+    if (method_exists('Profile', 'getSuperAdminProfilesId')) {
+        foreach (Profile::getSuperAdminProfilesId() as $profile_id) {
+            $profile_ids[] = (int) $profile_id;
+        }
     }
 
-    // Default GLPI super-admin profile id (name may differ when localised).
+    // Name match only when the API is unavailable. Never guess a profile id.
     if ($profile_ids === []) {
-        $profile_ids[] = 4;
+        foreach (
+            $DB->request([
+            'SELECT' => ['id'],
+            'FROM'   => 'glpi_profiles',
+            'WHERE'  => ['name' => 'Super-Admin'],
+            ]) as $row
+        ) {
+            $profile_ids[] = (int) $row['id'];
+        }
     }
 
     foreach (array_unique($profile_ids) as $profile_id) {
@@ -171,15 +191,8 @@ function plugin_oneclick_grant_super_admin_rights(): void
             'LIMIT' => 1,
         ]);
 
+        // Leave existing rows alone, including an explicit rights = 0 revocation.
         if (count($existing)) {
-            $row = $existing->current();
-            if ((int) $row['rights'] === 0) {
-                $DB->update(
-                    'glpi_plugin_oneclick_profiles',
-                    ['rights' => $full_rights],
-                    ['id' => (int) $row['id']]
-                );
-            }
             continue;
         }
 

@@ -41,27 +41,29 @@ $template = new PluginOneclickChangeTemplate();
 
 // Save POST data to session for persistence across AJAX tab reloads
 if (isset($_POST['entities_id']) && !isset($_POST['add']) && !isset($_POST['update'])) {
-    $_SESSION['plugin_oneclick_change_dump'] = $_POST;
+    PluginOneclickView::rememberFormDump('plugin_oneclick_change_dump', (int) ($_POST['id'] ?? 0), $_POST);
 }
 
 if (isset($_POST["add"])) {
     $template->check(-1, CREATE, $_POST);
     if ($template->add($_POST)) {
-        unset($_SESSION['plugin_oneclick_change_dump']);
+        PluginOneclickView::forgetFormDump('plugin_oneclick_change_dump');
     }
     Html::redirect($template->getSearchURL());
 } elseif (isset($_POST["update"])) {
     $template->check($_POST["id"], UPDATE);
     if ($template->update($_POST)) {
-        unset($_SESSION['plugin_oneclick_change_dump']);
+        PluginOneclickView::forgetFormDump('plugin_oneclick_change_dump');
     }
     Html::back();
 } elseif (isset($_POST["purge"])) {
     $template->check($_POST["id"], PURGE);
     $template->delete($_POST, 1);
-    unset($_SESSION['plugin_oneclick_change_dump']);
+    PluginOneclickView::forgetFormDump('plugin_oneclick_change_dump');
     Html::redirect($template->getSearchURL());
 } else {
+    $formId = (int) ($_POST['id'] ?? $_GET['id'] ?? 0);
+    PluginOneclickView::pruneFormDump('plugin_oneclick_change_dump', $formId);
     Html::header(
         __('OneClick Change Templates', 'oneclick'),
         $_SERVER['PHP_SELF'],

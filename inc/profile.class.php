@@ -109,6 +109,11 @@ class PluginOneclickProfile extends CommonDBTM
 
     public function prepareInputForAdd($input)
     {
+        $input['profiles_id'] = (int) ($input['profiles_id'] ?? 0);
+        if ($input['profiles_id'] <= 0 || !Profile::getById($input['profiles_id'])) {
+            return false;
+        }
+
         $rights = 0;
         if (isset($input['right_operator']) && $input['right_operator']) {
             $rights += PluginOneclickTemplate::RIGHT_OPERATOR;

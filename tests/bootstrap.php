@@ -88,16 +88,21 @@ $dbuser = $reflection->getProperty('dbuser');
 $dbuser->setAccessible(true);
 $dbuser->setValue($DB, 'glpi');
 
+$testDbPassword = getenv('ONECLICK_TEST_DB_PASSWORD');
+if ($testDbPassword === false) {
+    $testDbPassword = '';
+}
+
 $dbpassword = $reflection->getProperty('dbpassword');
 $dbpassword->setAccessible(true);
-$dbpassword->setValue($DB, 'B8V_ywU[2ggUHiSADUi0525l');  // Test database password
+$dbpassword->setValue($DB, $testDbPassword);
 
 $dbdefault = $reflection->getProperty('dbdefault');
 $dbdefault->setAccessible(true);
 $dbdefault->setValue($DB, 'glpi_test');  // Use test database!
 
 // Try to connect
-$dbh = @new mysqli('localhost', 'glpi', 'B8V_ywU[2ggUHiSADUi0525l', 'glpi_test');
+$dbh = @new mysqli('localhost', 'glpi', $testDbPassword, 'glpi_test');
 if ($dbh->connect_error) {
     die("Test DB Connection failed: " . $dbh->connect_error . "\n");
 }

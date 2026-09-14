@@ -82,6 +82,65 @@ class PluginOneclickView
     }
 
    /**
+    * Store an in-progress form POST keyed by item id so another template is not overwritten.
+    */
+    public static function rememberFormDump(string $sessionKey, int $id, array $post): void
+    {
+        $existing = $_SESSION[$sessionKey] ?? [];
+        if (!is_array($existing) || !self::isKeyedDump($existing)) {
+            $existing = [];
+        }
+        $existing[$id] = $post;
+        $_SESSION[$sessionKey] = $existing;
+    }
+
+   /**
+    * @return array Form POST for this id, or empty if none / a different form was last edited
+    */
+    public static function takeFormDump(string $sessionKey, int $id): array
+    {
+        $existing = $_SESSION[$sessionKey] ?? [];
+        if (!is_array($existing) || !self::isKeyedDump($existing)) {
+            return [];
+        }
+        $dump = $existing[$id] ?? [];
+        return is_array($dump) ? $dump : [];
+    }
+
+    public static function forgetFormDump(string $sessionKey): void
+    {
+        unset($_SESSION[$sessionKey]);
+    }
+
+   /**
+    * Drop dumps for every id except the form currently being opened.
+    */
+    public static function pruneFormDump(string $sessionKey, int $keepId): void
+    {
+        $existing = $_SESSION[$sessionKey] ?? [];
+        if (!is_array($existing) || !self::isKeyedDump($existing)) {
+            unset($_SESSION[$sessionKey]);
+            return;
+        }
+        foreach (array_keys($existing) as $key) {
+            if ((int) $key !== $keepId) {
+                unset($existing[$key]);
+            }
+        }
+        $_SESSION[$sessionKey] = $existing;
+    }
+
+    private static function isKeyedDump(array $dump): bool
+    {
+        foreach (array_keys($dump) as $key) {
+            if (!is_int($key) && !ctype_digit((string) $key)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+   /**
     * @param string $template Relative template path or already-namespaced @oneclick/... path
     */
     private static function namespaced(string $template): string

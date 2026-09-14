@@ -52,9 +52,11 @@
    }
 
    function stripHtml(html) {
-      var tmp = document.createElement('div');
-      tmp.innerHTML = html || '';
-      return tmp.textContent || tmp.innerText || '';
+      if (!html) {
+         return '';
+      }
+      var doc = new DOMParser().parseFromString(String(html), 'text/html');
+      return doc.body ? (doc.body.textContent || '') : '';
    }
 
    function addRow(tbody, label, value) {

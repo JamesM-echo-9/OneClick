@@ -15,7 +15,7 @@
          {% for row in rows %}
             <tr class="tab_bg_1">
                <td>{{ row.date_creation }}</td>
-               <td>{{ row.user_name|raw }}</td>
+               <td>{{ row.user_name }}</td>
                <td>{{ row.action_label }}</td>
                <td>
                   {% if row.item_url %}

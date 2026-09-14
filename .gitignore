@@ -27,8 +27,10 @@ Thumbs.db
 .DS_Store
 desktop.ini
 
-# GLPI specific (if any local config files)
-config_local.php
+# Local secrets and test credentials
+.env
+.env.*
+!.env.example
 
 # Node modules (if you ever add frontend tooling)
 node_modules/

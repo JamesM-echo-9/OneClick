@@ -43,6 +43,12 @@ jobs:
             --exclude='Thumbs.db' \
             --exclude='desktop.ini' \
             --exclude='*.docx' \
+            --exclude='tests/' \
+            --exclude='Stage1.md' \
+            --exclude='Stage2.md' \
+            --exclude='TODO.md' \
+            --exclude='.env' \
+            --exclude='.env.example' \
             ./ "${STAGE}/oneclick/"
 
           tar -czf "oneclick-${VERSION}.tar.gz" -C "${STAGE}" oneclick

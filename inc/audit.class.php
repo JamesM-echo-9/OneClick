@@ -38,6 +38,7 @@ if (!defined('GLPI_ROOT')) {
  */
 class PluginOneclickAudit extends CommonDBTM
 {
+    public static $rightname = 'plugin_oneclick';
     public const ACTION_TEMPLATE_ADD    = 'template_add';
     public const ACTION_TEMPLATE_UPDATE = 'template_update';
     public const ACTION_TEMPLATE_DELETE = 'template_delete';

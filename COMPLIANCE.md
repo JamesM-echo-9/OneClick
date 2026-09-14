@@ -4,7 +4,7 @@
 **Host:** GLPI (https://glpi-project.org)  
 **Marketplace target:** [GLPI Marketplace](https://plugins.glpi-project.org)  
 **License:** GPLv3+ (confirmed 2026-07-30 for marketplace distribution)  
-**Plugin version:** 1.2.2  
+**Plugin version:** 1.2.3  
 **Saved:** 2026-07-30  
 
 Tag meanings follow [compliance/compliance-guidance.md](compliance/compliance-guidance.md):
@@ -100,7 +100,7 @@ Default ticket status when unset in template: **CLOSED** (intentional quick logg
 | Static analysis | [ADOPT] / [OWN] | Prefer org SAST; plugin-owned review on authz paths. |
 | Documentation | [OWN] | README, INSTALL, admin/operator guides, this matrix, Stage1.md. |
 | Code review | [ADOPT] | Org process. |
-| Semantic versioning / CHANGELOG | [OWN] | See CHANGELOG.md; plugin version 1.2.2. |
+| Semantic versioning / CHANGELOG | [OWN] | See CHANGELOG.md; plugin version 1.2.3. |
 
 ## DevOps & CI/CD
 

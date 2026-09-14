@@ -73,12 +73,12 @@ chown -R www-data:www-data /var/www/html/glpi/plugins/oneclick
 
 ### Profile rights (what happens automatically)
 
-**On Install and Update**, OneClick grants the **Super-Admin** profile both:
+**On first install**, if the Super-Admin profile has no OneClick rights row yet, OneClick grants both:
 
 - **Access OneClick (Operator)** — Assistance → OneClick Dashboard  
 - **Admin OneClick** — Administration → OneClick Admin  
 
-You should see those menus after a refresh of the session (**log out / log in** once). You do **not** need to configure Super-Admin manually for a first install.
+An existing rights row is left unchanged, including if an administrator set both rights to No. After install or update, **log out and back in** once so menus refresh.
 
 ### Other profiles (manual)
 
@@ -252,6 +252,7 @@ When reporting issues, include GLPI version, plugin version, PHP error logs, and
 
 | Version | Highlights |
 |---------|------------|
+| **1.2.3** | Review fixes: audit XSS, no test password in the package, admin-only group tabs |
 | **1.2.2** | Marketplace `oneclick.xml`; release packages as `oneclick/` |
 | **1.2.1** | Migration-centric schema; PSR-12 phpcs + CI |
 | **1.2.0** | Twig UI for dashboard, forms, tabs |

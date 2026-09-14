@@ -36,9 +36,11 @@ Session::checkRight("profile", UPDATE);
 $profile = new PluginOneclickProfile();
 
 if (isset($_POST["add"])) {
+    $profile->check(-1, CREATE, $_POST);
     $profile->add($_POST);
     Html::back();
 } elseif (isset($_POST["update"])) {
+    $profile->check((int) ($_POST['id'] ?? 0), UPDATE);
     $profile->update($_POST);
     Html::back();
 } else {

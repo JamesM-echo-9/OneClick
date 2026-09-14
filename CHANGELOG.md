@@ -5,6 +5,25 @@ All notable changes to the OneClick plugin will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.3] - 2026-09-14
+
+### Security
+- Escape audit user names in Twig (remove `|raw`)
+- Remove hardcoded test database password; read `ONECLICK_TEST_DB_PASSWORD` from the environment
+- Exclude `tests/` from the release archive
+- Restrict group template tabs to OneClick admins and the caller's entities
+- Grant Super-Admin rights only via `Profile::getSuperAdminProfilesId()` and never overwrite an existing rights row
+- Check profile rights writes with `$profile->check()` before add/update
+- Parse preview HTML with `DOMParser` instead of `innerHTML`
+- Allowlist table names in the install `CREATE TABLE` bootstrap
+
+### Changed
+- Relabel template delete as permanent (no trashbin column)
+- Key in-progress form dumps by template id
+- Clamp duration hours and minutes
+- Advertise only `en_GB` and `fr_FR` until a locale catalogue exists
+- Plugin version 1.2.3
+
 ## [1.2.2] - 2026-07-30
 
 ### Added

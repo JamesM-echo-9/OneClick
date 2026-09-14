@@ -58,7 +58,7 @@ class PluginOneclickChangeTemplate extends CommonDBTM
 
     public function getTabNameForItem(CommonGLPI $item, $withtemplate = 0)
     {
-        if ($item->getType() == 'Group') {
+        if ($item->getType() == 'Group' && PluginOneclickTemplate::canAdminister()) {
             return __('OneClick Change Templates', 'oneclick');
         }
         return '';
@@ -127,7 +127,7 @@ class PluginOneclickChangeTemplate extends CommonDBTM
 
     public static function displayTabContentForItem(CommonGLPI $item, $tabnum = 1, $withtemplate = 0)
     {
-        if ($item->getType() == 'Group' && $item instanceof Group) {
+        if ($item->getType() == 'Group' && $item instanceof Group && PluginOneclickTemplate::canAdminister()) {
             self::showGroupTemplates($item);
         }
         return true;
@@ -259,7 +259,7 @@ class PluginOneclickChangeTemplate extends CommonDBTM
         $actions = parent::getSpecificMassiveActions($checkitem);
 
         if (self::canDelete()) {
-            $actions[__CLASS__ . MassiveAction::CLASS_ACTION_SEPARATOR . 'delete'] = _x('button', 'Put in trashbin');
+            $actions[__CLASS__ . MassiveAction::CLASS_ACTION_SEPARATOR . 'delete'] = _x('button', 'Delete permanently');
         }
 
         return $actions;
@@ -307,9 +307,10 @@ class PluginOneclickChangeTemplate extends CommonDBTM
 
        // Calculate actiontime from hours/minutes
         if (isset($input['duration_hours']) || isset($input['duration_minutes'])) {
-            $hours = $input['duration_hours'] ?? 0;
-            $minutes = $input['duration_minutes'] ?? 0;
-            $input['actiontime'] = ($hours * 60) + $minutes;
+            $input['actiontime'] = PluginOneclickTemplate::actiontimeFromDuration(
+                $input['duration_hours'] ?? 0,
+                $input['duration_minutes'] ?? 0
+            );
 
             unset($input['duration_hours']);
             unset($input['duration_minutes']);
@@ -375,7 +376,17 @@ class PluginOneclickChangeTemplate extends CommonDBTM
     {
         global $DB;
 
+        if (!PluginOneclickTemplate::canAdminister()) {
+            return;
+        }
+
         $names = [];
+        $where = ['tg.groups_id' => $group->getID()];
+        $entity_crit = getEntitiesRestrictCriteria('t', 'entities_id', '', true);
+        if (!empty($entity_crit)) {
+            $where[] = $entity_crit;
+        }
+
         $iterator = $DB->request([
          'SELECT'   => 't.name',
          'DISTINCT' => true,
@@ -385,7 +396,7 @@ class PluginOneclickChangeTemplate extends CommonDBTM
                'ON' => ['tg' => 'plugin_oneclick_changetemplates_id', 't' => 'id'],
             ],
          ],
-         'WHERE' => ['tg.groups_id' => $group->getID()],
+         'WHERE' => $where,
         ]);
         foreach ($iterator as $data) {
             $names[] = $data['name'];
@@ -412,10 +423,11 @@ class PluginOneclickChangeTemplate extends CommonDBTM
         }
 
         $source_data = [];
+        $formDump = PluginOneclickView::takeFormDump('plugin_oneclick_change_dump', (int) $this->getID());
         if (isset($_POST['change_name'])) {
             $source_data = $_POST;
-        } elseif (isset($_SESSION['plugin_oneclick_change_dump'])) {
-            $source_data = $_SESSION['plugin_oneclick_change_dump'];
+        } elseif ($formDump !== []) {
+            $source_data = $formDump;
         }
 
        // Merge with source data (POST or SESSION)
@@ -450,9 +462,10 @@ class PluginOneclickChangeTemplate extends CommonDBTM
 
        // Duration specialized fields handling
         if (isset($source_data['duration_hours']) || isset($source_data['duration_minutes'])) {
-            $h = $source_data['duration_hours'] ?? 0;
-            $m = $source_data['duration_minutes'] ?? 0;
-            $content_data['actiontime'] = ($h * 60) + $m;
+            $content_data['actiontime'] = PluginOneclickTemplate::actiontimeFromDuration(
+                $source_data['duration_hours'] ?? 0,
+                $source_data['duration_minutes'] ?? 0
+            );
         }
 
        // Also restore main OneClick template fields
