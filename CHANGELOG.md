@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Advertise only `en_GB` and `fr_FR` until a locale catalogue exists
 - Plugin version 1.2.3
 - Marketplace `download_url` uses the latest GitHub Release asset (`oneclick.tar.gz`)
+- Release archive omits developer docs (compliance matrix, stage plans, promotion/package notes, old release notes)
 
 ## [1.2.2] - 2026-07-30
 

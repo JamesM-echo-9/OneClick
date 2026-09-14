@@ -96,10 +96,13 @@ oneclick/
 ├── LICENSE
 ├── README.md
 ├── INSTALL.md
-└── …
+├── CHANGELOG.md
+├── docs/ADMIN_GUIDE.md
+├── docs/OPERATOR_GUIDE.md
+└── docs/UNINSTALL_CHECKLIST.md
 ```
 
-Dev-only paths (`compliance/`, `.github/`, `vendor/`, `tools/`) are **excluded** from the release archive.
+The release archive does **not** include developer paths: `compliance/`, `.github/`, `vendor/`, `tools/`, `tests/`, `COMPLIANCE.md`, stage plans, promotion/package notes, or old per-version release notes. Those stay in the GitHub repository.
 
 ## Uninstall
 
@@ -108,5 +111,5 @@ See [docs/UNINSTALL_CHECKLIST.md](docs/UNINSTALL_CHECKLIST.md).
 ## Support
 
 - [README.md](README.md)
-- [COMPLIANCE.md](COMPLIANCE.md)
+- [CHANGELOG.md](CHANGELOG.md)
 - Issues: https://github.com/JamesM-echo-9/OneClick/issues

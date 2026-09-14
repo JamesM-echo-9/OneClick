@@ -246,7 +246,8 @@ CI (`.github/workflows/ci.yml`) runs phpcs + authz tests on push/PR. Releases (`
 When reporting issues, include GLPI version, plugin version, PHP error logs, and steps to reproduce.
 
 - Issues: https://github.com/JamesM-echo-9/OneClick/issues  
-- [COMPLIANCE.md](COMPLIANCE.md) · [CHANGELOG.md](CHANGELOG.md) · [Stage2.md](Stage2.md)
+- [CHANGELOG.md](CHANGELOG.md) · [INSTALL.md](INSTALL.md)  
+- Source-only: [COMPLIANCE.md](https://github.com/JamesM-echo-9/OneClick/blob/main/COMPLIANCE.md)
 
 ## Version history (summary)
 

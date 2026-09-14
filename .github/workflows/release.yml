@@ -50,6 +50,16 @@ jobs:
             --exclude='Stage1.md' \
             --exclude='Stage2.md' \
             --exclude='TODO.md' \
+            --exclude='COMPLIANCE.md' \
+            --exclude='QuickCalls_Plugin_Project_Scope.txt' \
+            --exclude='docs/PROMOTION.md' \
+            --exclude='docs/OneClick_Description.md' \
+            --exclude='docs/THEME_A11Y_CHECKLIST.md' \
+            --exclude='docs/PACKAGE_*.md' \
+            --exclude='docs/RELEASE_NOTES_*.md' \
+            --exclude='phpcs.xml.dist' \
+            --exclude='composer.json' \
+            --exclude='composer.lock' \
             --exclude='.env' \
             --exclude='.env.example' \
             ./ "${STAGE}/oneclick/"
