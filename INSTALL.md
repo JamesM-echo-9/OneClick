@@ -40,6 +40,8 @@ Not `plugins/OneClick/` and not a nested `OneClick/OneClick/`.
 2. Discover **OneClick**, install the version compatible with your GLPI 11.x
 3. Activate, then log out/in
 
+When a newer release is listed, **Marketplace → Update** downloads `oneclick.tar.gz` from the latest GitHub Release (not a git pull). A manual copy under `plugins/oneclick/` does not download on Setup → Plugins → Update; that button only runs the database migration.
+
 Public marketplace descriptor (for catalog submission / marketplace fetch):
 
 `https://raw.githubusercontent.com/JamesM-echo-9/OneClick/main/oneclick.xml`

@@ -6,6 +6,9 @@ on:
       - 'v*.*.*'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -52,6 +55,8 @@ jobs:
             ./ "${STAGE}/oneclick/"
 
           tar -czf "oneclick-${VERSION}.tar.gz" -C "${STAGE}" oneclick
+          # Stable name so marketplace Update can always fetch the latest release.
+          cp "oneclick-${VERSION}.tar.gz" oneclick.tar.gz
           tar -tzf "oneclick-${VERSION}.tar.gz" | head -n 20
           test -n "$(tar -tzf "oneclick-${VERSION}.tar.gz" | grep '^oneclick/setup.php$')"
 
@@ -68,6 +73,7 @@ jobs:
         with:
           files: |
             oneclick-${{ steps.get_version.outputs.version }}.tar.gz
+            oneclick.tar.gz
             checksums.txt
           body: |
             OneClick plugin **${{ steps.get_version.outputs.version }}** for GLPI 11.
@@ -81,6 +87,52 @@ jobs:
             See CHANGELOG.md for details.
           fail_on_unmatched_files: true
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Point marketplace XML at the latest release
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          VERSION="${{ steps.get_version.outputs.version }}"
+          git fetch origin main
+          git checkout main
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          version = os.environ["VERSION"]
+          url = "https://github.com/JamesM-echo-9/OneClick/releases/latest/download/oneclick.tar.gz"
+          path = Path("oneclick.xml")
+          xml = path.read_text(encoding="utf-8")
+          block = (
+              "      <version>\n"
+              f"         <num>{version}</num>\n"
+              "         <compatibility>^11.0</compatibility>\n"
+              f"         <download_url>{url}</download_url>\n"
+              "      </version>\n"
+          )
+          if f"<num>{version}</num>" in xml:
+              xml = re.sub(
+                  rf"(<num>{re.escape(version)}</num>\s*<compatibility>[^<]+</compatibility>\s*<download_url>)[^<]+(</download_url>)",
+                  rf"\1{url}\2",
+                  xml,
+                  count=1,
+              )
+          else:
+              xml = xml.replace("<versions>", "<versions>\n" + block, 1)
+          path.write_text(xml, encoding="utf-8")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add oneclick.xml
+          if git diff --cached --quiet; then
+            echo "oneclick.xml already points at ${VERSION}"
+          else
+            git commit -m "Point marketplace XML at v${VERSION} latest release."
+            git push origin main
+          fi
+        env:
+          VERSION: ${{ steps.get_version.outputs.version }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload artifacts (workflow_dispatch)
