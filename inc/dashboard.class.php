@@ -53,7 +53,7 @@ class PluginOneclickDashboard extends CommonGLPI
 
         return [
          'title' => self::getMenuName(),
-         'page'  => Plugin::getWebDir('oneclick') . '/front/dashboard.php',
+         'page'  => '/plugins/oneclick' . '/front/dashboard.php',
          'icon'  => 'ti ti-dashboard',
         ];
     }

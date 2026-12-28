@@ -34,7 +34,7 @@ include('../../../inc/includes.php');
 Session::checkLoginUser();
 
 if (!PluginOneclickTemplate::canOperate()) {
-    Html::displayRightError();
+    throw new \Glpi\Exception\Http\AccessDeniedHttpException();
 }
 
 if (!isset($_POST['template_id'])) {
@@ -53,7 +53,7 @@ if (!PluginOneclickTemplate::canCurrentUserUseTemplate($template_id)) {
 }
 
 if (!Session::haveRight(Ticket::$rightname, CREATE)) {
-    Html::displayRightError();
+    throw new \Glpi\Exception\Http\AccessDeniedHttpException();
 }
 
 $template = new PluginOneclickTemplate();
