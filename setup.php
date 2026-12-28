@@ -89,7 +89,8 @@ function plugin_version_oneclick()
       'homepage'       => 'https://www.echo-9.org/OneClick.php',
       'requirements'   => [
          'glpi' => [
-            'min' => '11.0.0',
+            'min' => '12.0.0',
+            'max' => '12.0.99',
          ]
       ]
     ];
@@ -102,8 +103,10 @@ function plugin_version_oneclick()
  */
 function plugin_oneclick_check_prerequisites()
 {
-    if (version_compare(GLPI_VERSION, '11.0.0', 'lt')) {
-        echo "This plugin requires GLPI >= 11.0.0";
+    if (version_compare(GLPI_VERSION, '12.0.0', 'lt')
+        || version_compare(GLPI_VERSION, '12.0.99', 'gt')
+    ) {
+        echo "This plugin requires GLPI >= 12.0.0 and <= 12.0.99";
         return false;
     }
     return true;

@@ -86,7 +86,7 @@ jobs:
             oneclick.tar.gz
             checksums.txt
           body: |
-            OneClick plugin **${{ steps.get_version.outputs.version }}** for GLPI 11.
+            OneClick plugin **${{ steps.get_version.outputs.version }}** for GLPI 12.0.x (tested on 12.0.3).
 
             ## Install
             Extract so you get `plugins/oneclick/setup.php` (lowercase folder name).
@@ -117,7 +117,7 @@ jobs:
           block = (
               "      <version>\n"
               f"         <num>{version}</num>\n"
-              "         <compatibility>^11.0</compatibility>\n"
+              "         <compatibility>~12.0.0</compatibility>\n"
               f"         <download_url>{url}</download_url>\n"
               "      </version>\n"
           )

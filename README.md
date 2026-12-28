@@ -1,6 +1,6 @@
 # OneClick Plugin for GLPI
 
-Compliance Context: Plugin for GLPI 11+ (GLPI Marketplace)
+Compliance Context: Plugin for GLPI 12.0.x (GLPI Marketplace)
 
 ## Overview
 
@@ -22,7 +22,7 @@ OneClick lets helpdesk operators create **Tickets** and **Changes** from pre-def
 
 ## Requirements
 
-- GLPI >= 11.0.0 (`^11.0` marketplace constraint)
+- GLPI 12.0.0–12.0.99 (`~12.0.0` marketplace constraint; tested on 12.0.3)
 - PHP >= 8.2
 - MySQL/MariaDB
 - Plugin directory named **`oneclick`** (lowercase)
@@ -271,4 +271,4 @@ See [CHANGELOG.md](CHANGELOG.md) for full detail.
 ## Credits
 
 Echo-9 — https://www.echo-9.org  
-Built for GLPI 11.x.
+Built for GLPI 12.0.x.

@@ -5,6 +5,12 @@ All notable changes to the OneClick plugin will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- Require GLPI 12.0.0–12.0.99 only (drop GLPI 11); marketplace constraint `~12.0.0`, tested on 12.0.3
+- GLPI 12 compatibility: `AccessDeniedHttpException` instead of `Html::displayRightError()`, typed `$rightname`, hardcoded `/plugins/oneclick` web paths
+
 ## [1.2.3] - 2026-09-14
 
 ### Security
