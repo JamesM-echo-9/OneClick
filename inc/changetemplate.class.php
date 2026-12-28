@@ -44,7 +44,7 @@ class PluginOneclickChangeTemplate extends CommonDBTM
         return 'glpi_plugin_oneclick_changetemplates';
     }
 
-    public static $rightname = 'plugin_oneclick';
+    public static string $rightname = 'plugin_oneclick';
 
     public static function getTypeName($nb = 0)
     {
@@ -638,7 +638,7 @@ class PluginOneclickChangeTemplate extends CommonDBTM
                'entity' => $this->fields['entities_id'],
             ]);
          }),
-         'js_url' => Plugin::getWebDir('oneclick') . '/js/change_form.js',
+         'js_url' => '/plugins/oneclick' . '/js/change_form.js',
          'preview_labels' => [
             'not_set'          => __('Not set', 'oneclick'),
             'hour'             => _x('duration', 'hour'),

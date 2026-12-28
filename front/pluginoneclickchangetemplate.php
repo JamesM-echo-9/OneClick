@@ -34,7 +34,7 @@ include('../../../inc/includes.php');
 Session::checkLoginUser();
 
 if (!PluginOneclickTemplate::canAdminister()) {
-    Html::displayRightError();
+    throw new \Glpi\Exception\Http\AccessDeniedHttpException();
 }
 
 Html::redirect('pluginoneclicktemplate.php');

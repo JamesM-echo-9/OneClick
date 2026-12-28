@@ -2,7 +2,7 @@
 
 **Version**: 1.0.3  
 **Release Date**: 2026-01-24  
-**GLPI Compatibility**: >= 11.0.0
+**GLPI Compatibility**: 12.0.0–12.0.99 (`~12.0.0`)
 
 ## Overview
 The OneClick plugin simplifies the ticket creation process in GLPI by allowing administrators to create pre-defined ticket templates. These templates enable support agents and end-users to generate fully populated tickets with a single click, significantly reducing repetitive data entry and ensuring consistency across ticket fields.

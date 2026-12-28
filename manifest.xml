@@ -4,27 +4,27 @@
    <name>OneClick</name>
    <state>stable</state>
    <version>1.2.3</version>
-   <description>One-click Ticket and Change creation from group-assigned templates for GLPI 11</description>
+   <description>One-click Ticket and Change creation from group-assigned templates for GLPI 12</description>
    <authors>
       <author>JamesM-echo-9</author>
    </authors>
    <short>
-      <en>One-click Ticket and Change creation from group-assigned templates for GLPI 11</en>
-      <fr>Création de tickets et de changements en un clic à partir de modèles assignés à des groupes pour GLPI 11</fr>
-      <es>Creación de tickets y cambios en un clic desde plantillas asignadas a grupos para GLPI 11</es>
-      <de>Erstellung von Tickets und Änderungen in einem Klick aus Gruppen zugewiesenen Vorlagen für GLPI 11</de>
-      <it>Creazione di ticket e modifiche in un clic da modelli assegnati a gruppi per GLPI 11</it>
-      <nl>Creëren van tickets en wijzigingen in één klik vanaf toegewezen modellen voor GLPI 11</nl>
-      <pt>Criação de tickets e alterações em um clique a partir de modelos atribuídos a grupos para GLPI 11</pt>
-      <ru>Создание тикетов и изменений в один клик из назначенных шаблонов для GLPI 11</ru>
-      <uk>Створення тикетів та змін у один клік з призначених шаблонів для GLPI 11</uk>
+      <en>One-click Ticket and Change creation from group-assigned templates for GLPI 12</en>
+      <fr>Création de tickets et de changements en un clic à partir de modèles assignés à des groupes pour GLPI 12</fr>
+      <es>Creación de tickets y cambios en un clic desde plantillas asignadas a grupos para GLPI 12</es>
+      <de>Erstellung von Tickets und Änderungen in einem Klick aus Gruppen zugewiesenen Vorlagen für GLPI 12</de>
+      <it>Creazione di ticket e modifiche in un clic da modelli assegnati a gruppi per GLPI 12</it>
+      <nl>Creëren van tickets en wijzigingen in één klik vanaf toegewezen modellen voor GLPI 12</nl>
+      <pt>Criação de tickets e alterações em um clique a partir de modelos atribuídos a grupos para GLPI 12</pt>
+      <ru>Создание тикетов и изменений в один клик из назначенных шаблонов для GLPI 12</ru>
+      <uk>Створення тикетів та змін у один клік з призначених шаблонів для GLPI 12</uk>
       <zh>一键创建工单和变更，从分配给组的模板创建工单和变更</zh>
    </short>
    <license>GPL V3+</license>
    <homepage>https://www.echo-9.org/OneClick.php</homepage>
    <download>https://github.com/JamesM-echo-9/OneClick/releases</download>
-   <!-- Marketplace Composer-style constraint is declared in oneclick.xml (^11.0). -->
+   <!-- Marketplace Composer-style constraint is declared in oneclick.xml (~12.0.0). -->
    <requirements>
-      <glpi>11.0.0</glpi>
+      <glpi>12.0.0</glpi>
    </requirements>
 </plugin>

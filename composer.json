@@ -1,6 +1,6 @@
 {
     "name": "echo-9/oneclick",
-    "description": "OneClick plugin for GLPI — one-click ticket and change creation from group templates",
+    "description": "OneClick plugin for GLPI 12.0.x (12.0.0–12.0.99) — one-click ticket and change creation from group templates",
     "license": "GPL-3.0-or-later",
     "require": {
         "php": ">=8.2"

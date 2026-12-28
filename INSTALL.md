@@ -3,7 +3,7 @@
 **Plugin key / directory:** `oneclick` (lowercase only)  
 **Current version:** see `setup.php` / [CHANGELOG.md](CHANGELOG.md)  
 **License:** GPLv3+  
-**GLPI:** `^11.0` (11.x)
+**GLPI:** `~12.0.0` (12.0.0–12.0.99; tested on 12.0.3)
 
 ## Repository layout
 
@@ -37,7 +37,7 @@ Not `plugins/OneClick/` and not a nested `OneClick/OneClick/`.
 ## Option B — GLPI Marketplace (when listed)
 
 1. **Setup → Plugins → Marketplace**
-2. Discover **OneClick**, install the version compatible with your GLPI 11.x
+2. Discover **OneClick**, install the version compatible with your GLPI 12.0.x
 3. Activate, then log out/in
 
 When a newer release is listed, **Marketplace → Update** downloads `oneclick.tar.gz` from the latest GitHub Release (not a git pull). A manual copy under `plugins/oneclick/` does not download on Setup → Plugins → Update; that button only runs the database migration.
@@ -76,7 +76,7 @@ Then **Setup → Plugins → Install → Activate** (or **Update** after a pull)
 
 ## Requirements
 
-- GLPI >= 11.0.0 (`^11.0` in marketplace XML)
+- GLPI 12.0.0–12.0.99 (`~12.0.0` in marketplace XML)
 - PHP >= 8.2
 - MySQL/MariaDB
 

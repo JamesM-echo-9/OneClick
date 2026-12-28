@@ -39,7 +39,7 @@ if (!class_exists('PluginOneclickRights', false)) {
 
 class PluginOneclickTemplate extends CommonDBTM
 {
-    public static $rightname = 'plugin_oneclick';
+    public static string $rightname = 'plugin_oneclick';
 
    /** Profile right bit: use OneClick templates (operator). */
     public const RIGHT_OPERATOR = PluginOneclickRights::OPERATOR;
@@ -81,7 +81,7 @@ class PluginOneclickTemplate extends CommonDBTM
 
         return [
            'title' => self::getMenuName(),
-           'page'  => Plugin::getWebDir('oneclick') . '/front/pluginoneclicktemplate.php',
+           'page'  => '/plugins/oneclick' . '/front/pluginoneclicktemplate.php',
            'icon'  => self::getIcon(),
         ];
     }
@@ -521,7 +521,7 @@ class PluginOneclickTemplate extends CommonDBTM
                'entity' => $this->fields['entities_id'],
             ]);
          }),
-         'js_url' => Plugin::getWebDir('oneclick') . '/js/ticket_form.js',
+         'js_url' => '/plugins/oneclick' . '/js/ticket_form.js',
          'preview_labels' => [
             'not_set'        => __('Not set', 'oneclick'),
             'hour'           => _x('duration', 'hour'),

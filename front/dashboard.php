@@ -34,7 +34,7 @@ include('../../../inc/includes.php');
 Session::checkLoginUser();
 
 if (!PluginOneclickTemplate::canOperate()) {
-    Html::displayRightError();
+    throw new \Glpi\Exception\Http\AccessDeniedHttpException();
 }
 
 Html::header(
@@ -45,7 +45,7 @@ Html::header(
 );
 
 $groups = array_values($_SESSION['glpigroups'] ?? []);
-$webdir = Plugin::getWebDir('oneclick');
+$webdir = '/plugins/oneclick';
 $csrf_token = Session::getNewCSRFToken();
 
 $build_rows = static function ($iterator, string $aria_format): array {

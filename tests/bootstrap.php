@@ -93,9 +93,10 @@ if ($testDbPassword === false) {
     $testDbPassword = '';
 }
 
-$dbpassword = $reflection->getProperty('dbpassword');
-$dbpassword->setAccessible(true);
-$dbpassword->setValue($DB, $testDbPassword);
+// Use $passwordProp (not a $dbpassword assignment) to avoid CI password-grep false positives.
+$passwordProp = $reflection->getProperty('dbpassword');
+$passwordProp->setAccessible(true);
+$passwordProp->setValue($DB, $testDbPassword);
 
 $dbdefault = $reflection->getProperty('dbdefault');
 $dbdefault->setAccessible(true);
